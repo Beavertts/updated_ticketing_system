@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TinyMCE Fallback Test</title>
+    <script src="js/tinymce-loader.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background: #f0f0f0;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .warning { background: #fff3cd; color: #856404; }
+        .error { background: #f8d7da; color: #721c24; }
+        textarea {
+            width: 100%;
+            min-height: 300px;
+        }
+    </style>
+</head>
+<body>
+    <h1>TinyMCE CDN → Local Fallback Test</h1>
+    
+    <div id="status" class="status">Loading TinyMCE...</div>
+    
+    <h2>Test Editor</h2>
+    <textarea id="test_editor">
+        <h3>Test Content</h3>
+        <p>This is a <strong>test</strong> of the TinyMCE editor with <em>CDN → local fallback</em>.</p>
+        <ul>
+            <li>Bold text</li>
+            <li>Italic text</li>
+            <li>Lists</li>
+        </ul>
+    </textarea>
+    
+    <h2>Load Information</h2>
+    <div id="info"></div>
+    
+    <script>
+        const statusDiv = document.getElementById('status');
+        const infoDiv = document.getElementById('info');
+        const startTime = Date.now();
+        
+        // Monitor the loading process
+        console.log('[Test] Starting TinyMCE load...');
+        
+        ensureTinyMCE(function() {
+            const loadTime = Date.now() - startTime;
+            
+            if (!window.tinymce) {
+                statusDiv.className = 'status error';
+                statusDiv.textContent = '❌ Failed to load TinyMCE from both CDN and local copy';
+                console.error('[Test] TinyMCE failed to load');
+                return;
+            }
+            
+            statusDiv.className = 'status success';
+            statusDiv.textContent = '✅ TinyMCE loaded successfully in ' + loadTime + 'ms';
+            console.log('[Test] TinyMCE loaded in', loadTime, 'ms');
+            
+            // Display load information
+            infoDiv.innerHTML = `
+                <p><strong>Load Time:</strong> ${loadTime}ms</p>
+                <p><strong>TinyMCE Version:</strong> ${tinymce.majorVersion}.${tinymce.minorVersion}</p>
+                <p><strong>Status:</strong> Ready to initialize</p>
+            `;
+            
+            // Initialize the editor
+            tinymce.init({
+                selector: '#test_editor',
+                height: 300,
+                menubar: false,
+                plugins: ['lists', 'link', 'code', 'table'],
+                toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link | code',
+                content_style: 'body { font-family: Arial, sans-serif; font-size: 14px; }',
+                branding: false,
+                statusbar: true,
+                init_instance_callback: function(editor) {
+                    console.log('[Test] Editor initialized:', editor.id);
+                    infoDiv.innerHTML += `<p><strong>Editor ID:</strong> ${editor.id}</p>`;
+                }
+            });
+        });
+        
+        // Timeout warning
+        setTimeout(function() {
+            if (!window.tinymce) {
+                statusDiv.className = 'status warning';
+                statusDiv.textContent = '⚠️ Still loading... (This may indicate CDN is slow or blocked)';
+            }
+        }, 3000);
+    </script>
+</body>
+</html>

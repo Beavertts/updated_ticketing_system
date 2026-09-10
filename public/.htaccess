@@ -1,0 +1,18 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /ticketing_system/public/
+    DirectoryIndex index.php
+
+    # Prevent access to hidden files and directories
+    RewriteRule "^\." - [F]
+
+    # Allow direct access to utility PHP files (reset, debug, update scripts)
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteCond %{REQUEST_FILENAME} \.php$
+    RewriteRule ^(reset-.*|debug-.*|update-.*|verify-.*|check-.*|migrate\.php|test-.*)\.php$ - [L]
+
+    # Handle all requests through index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php?/$1 [QSA,L]
+</IfModule>
