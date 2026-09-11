@@ -234,7 +234,7 @@ class EmailService
     /**
      * Send ticket creation confirmation to user
      */
-    public function sendTicketCreationConfirmation($ticket, $userEmail, $userName)
+    public function sendTicketCreationConfirmation($ticket, $userEmail, $userName, $passwordSetupLink = null)
     {
         if (!EmailConfig::ENABLE_EMAIL || empty($userEmail)) {
             return false;
@@ -245,7 +245,7 @@ class EmailService
             $this->mailer->addAddress($userEmail, $userName);
             
             $this->mailer->Subject = "Ticket Created: #{$ticket['ticket_number']} - {$ticket['title']}";
-            $this->mailer->Body = $this->getTicketCreationEmailTemplate($ticket, $userName);
+            $this->mailer->Body = $this->getTicketCreationEmailTemplate($ticket, $userName, $passwordSetupLink);
             $this->mailer->AltBody = $this->toPlainText($this->mailer->Body);
             
             return $this->mailer->send();
@@ -463,10 +463,18 @@ class EmailService
         ";
     }
     
-    private function getTicketCreationEmailTemplate($ticket, $userName)
+    private function getTicketCreationEmailTemplate($ticket, $userName, $passwordSetupLink = null)
     {
         $priority = ucfirst($ticket['priority']);
         $priorityColor = $this->getPriorityColor($ticket['priority']);
+        $accountSetupSection = $passwordSetupLink ? "
+                    <div class='account-box'>
+                        <h3>Create your helpdesk account</h3>
+                        <p>Set a password to sign in and view all your tickets in one place.</p>
+                        <a href='" . htmlspecialchars($passwordSetupLink, ENT_QUOTES, 'UTF-8') . "' class='account-button'>Create Account Password</a>
+                        <p class='expiry-note'>This secure link expires in 24 hours and can only be used once.</p>
+                    </div>
+                    " : '';
         
         return "
         <!DOCTYPE html>
@@ -482,6 +490,10 @@ class EmailService
                 .priority-badge { display: inline-block; padding: 5px 15px; border-radius: 20px; color: white; font-weight: bold; background: {$priorityColor}; }
                 .highlight { background: #fff3cd; padding: 15px; border-left: 4px solid #ffc107; margin: 20px 0; }
                 .button { display: inline-block; padding: 12px 30px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; margin-top: 20px; }
+                .account-box { background: #e8f5f3; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #0f766e; }
+                .account-box h3 { color: #115e59; margin: 0 0 8px; }
+                .account-button { display: inline-block; padding: 12px 24px; background: #0f766e; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; }
+                .expiry-note { color: #64748b; font-size: 12px; margin: 12px 0 0; }
             </style>
         </head>
         <body>
@@ -503,6 +515,8 @@ class EmailService
                     <div class='highlight'>
                         <strong>📌 Keep this ticket number for your reference:</strong> #{$ticket['ticket_number']}
                     </div>
+
+                    {$accountSetupSection}
                     
                     <a href='" . APP_URL . "guest/view-ticket-status' class='button'>Track Your Ticket</a>
                 </div>

@@ -219,10 +219,13 @@ class GuestController
                 $ticketModel = new Ticket();
                 $ticket = $ticketModel->getById($actualTicketId);
 
+                $passwordSetupToken = $userModel->createPasswordSetupToken($userId);
+                $passwordSetupLink = APP_URL . 'reset-password?token=' . rawurlencode($passwordSetupToken) . '&mode=setup';
+
                 // Send confirmation email to guest user
                 try {
                     $emailService = new EmailService();
-                    $emailService->sendTicketCreationConfirmation($ticket, $email, $fullname);
+                    $emailService->sendTicketCreationConfirmation($ticket, $email, $fullname, $passwordSetupLink);
                 } catch (Exception $e) {
                     // Log error but don't fail ticket creation
                     error_log("Failed to send guest confirmation email: " . $e->getMessage());

@@ -85,6 +85,30 @@ class User
         return $stmt->fetch();
     }
 
+    public function createPasswordSetupToken($userId, $expiresInHours = 24)
+    {
+        $token = bin2hex(random_bytes(32));
+        $expiresAt = date('Y-m-d H:i:s', time() + ((int) $expiresInHours * 3600));
+
+        $delete = $this->db->prepare(
+            "DELETE FROM password_reset_tokens WHERE user_id = :user_id AND used_at IS NULL"
+        );
+        $delete->execute(['user_id' => $userId]);
+
+        $insert = $this->db->prepare(
+            "INSERT INTO password_reset_tokens (user_id, token, expires_at, ip_address)
+             VALUES (:user_id, :token, :expires_at, :ip_address)"
+        );
+        $insert->execute([
+            'user_id' => $userId,
+            'token' => $token,
+            'expires_at' => $expiresAt,
+            'ip_address' => $_SERVER['REMOTE_ADDR'] ?? null
+        ]);
+
+        return $token;
+    }
+
     /**
      * Update user
      */

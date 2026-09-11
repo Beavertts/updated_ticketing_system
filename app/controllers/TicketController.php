@@ -7,6 +7,17 @@ require_once __DIR__ . '/../helpers/PriorityHelper.php';
  */
 class TicketController
 {
+    public function dashboard()
+    {
+        Auth::requireLogin();
+
+        $ticketModel = new Ticket();
+        $tickets = $ticketModel->getUserTickets(Auth::userId(), 100, 0);
+        $user = (new User())->findById(Auth::userId());
+
+        include '../app/views/user/dashboard.php';
+    }
+
     /**
      * Show create ticket form
      */

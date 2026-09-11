@@ -156,8 +156,9 @@
     <div class="reset-container">
         <div class="reset-header">
             <i class="fas fa-lock icon"></i>
-            <h1>Reset Your Password</h1>
-            <p>Create a new password for your account</p>
+            <?php $isSetup = ($_GET['mode'] ?? '') === 'setup'; ?>
+            <h1><?php echo $isSetup ? 'Create Your Account Password' : 'Reset Your Password'; ?></h1>
+            <p><?php echo $isSetup ? 'Set a password to access your ticketing account' : 'Create a new password for your account'; ?></p>
         </div>
 
         <div id="errorMessage" class="alert alert-error" style="display: none;"></div>
@@ -205,6 +206,9 @@
 
                 <form id="resetForm">
                     <input type="hidden" name="token" value="<?php echo htmlspecialchars($token); ?>">
+                    <?php if ($isSetup): ?>
+                    <input type="hidden" name="mode" value="setup">
+                    <?php endif; ?>
                     
                     <div class="form-group">
                         <label for="newPassword">New Password</label>
@@ -223,7 +227,7 @@
                     </div>
 
                     <button type="submit" class="btn-reset" id="submitBtn">
-                        <i class="fas fa-check"></i> Reset Password
+                        <i class="fas fa-check"></i> <?php echo $isSetup ? 'Create Password' : 'Reset Password'; ?>
                     </button>
                 </form>
 

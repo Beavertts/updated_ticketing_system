@@ -205,7 +205,12 @@ switch ($action) {
         $controller->submitPasswordReset();
         break;
 
-    // User ticket routes (dashboard removed - users redirected to admin/dashboard)
+    // User ticket routes
+    case 'dashboard':
+        $controller = new TicketController();
+        $controller->dashboard();
+        break;
+
     case 'create-ticket':
         $controller = new TicketController();
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {

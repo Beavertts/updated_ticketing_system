@@ -56,8 +56,7 @@ class AuthController
                 if ($user['role'] === ROLE_ADMIN || $user['role'] === ROLE_AGENT) {
                     header('Location: ' . APP_URL . 'admin/dashboard');
                 } else {
-                    // Regular users also go to admin dashboard (they'll see their tickets)
-                    header('Location: ' . APP_URL . 'admin/dashboard');
+                    header('Location: ' . APP_URL . 'dashboard');
                 }
                 exit;
             } else {
@@ -309,6 +308,7 @@ class AuthController
         $token = $_POST['token'] ?? '';
         $newPassword = $_POST['new_password'] ?? '';
         $confirmPassword = $_POST['confirm_password'] ?? '';
+        $isAccountSetup = ($_POST['mode'] ?? '') === 'setup';
 
         // Validation
         if (empty($token) || empty($newPassword) || empty($confirmPassword)) {
@@ -370,7 +370,7 @@ class AuthController
 
             echo json_encode([
                 'success' => true,
-                'message' => 'Password reset successfully'
+                'message' => $isAccountSetup ? 'Account password created successfully' : 'Password reset successfully'
             ]);
         } catch (Exception $e) {
             error_log("Password reset error: " . $e->getMessage());
