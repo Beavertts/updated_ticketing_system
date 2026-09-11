@@ -605,6 +605,16 @@ class EmailService
 
     private function toPlainText($html)
     {
+        $html = preg_replace_callback(
+            '/<a\b[^>]*href=[\'\"]([^\'\"]+)[\'\"][^>]*>(.*?)<\/a>/is',
+            static function ($match) {
+                $label = trim(strip_tags($match[2]));
+                $url = html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+                return $label . ' (' . $url . ')';
+            },
+            $html
+        );
         $text = preg_replace('/<(style|script)\b[^>]*>.*?<\/\1>/is', '', $html);
         $text = strip_tags($text ?? $html);
         $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
