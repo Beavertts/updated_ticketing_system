@@ -332,10 +332,6 @@ class GuestController
             $searchEmail = trim($_POST['email']);
             $ticketId = trim($_POST['ticket_id']);
         }
-        // Email links can prefill the ticket number; email verification is still required.
-        elseif (!empty($_GET['ticket_number'])) {
-            $ticketId = trim($_GET['ticket_number']);
-        }
         
         // If we have search criteria, process the ticket lookup
         if ($searchEmail && $ticketId) {

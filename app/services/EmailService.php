@@ -504,7 +504,7 @@ class EmailService
                         <strong>📌 Keep this ticket number for your reference:</strong> #{$ticket['ticket_number']}
                     </div>
                     
-                    <a href='" . APP_URL . "guest/view-ticket-status?ticket_number=" . rawurlencode($ticket['ticket_number']) . "' class='button'>Track Your Ticket</a>
+                    <a href='" . APP_URL . "guest/view-ticket-status' class='button'>Track Your Ticket</a>
                 </div>
             </div>
         </body>
