@@ -78,6 +78,10 @@ class EmailService
     private function configureSMTP()
     {
         try {
+            $isMailHog = stripos($this->settings['provider_name'] ?? '', 'mailhog') !== false
+                || ((int) ($this->settings['smtp_port'] ?? 0) === 1025
+                    && in_array(strtolower((string) ($this->settings['smtp_host'] ?? '')), ['localhost', '127.0.0.1'], true));
+
             // Check if in test mode (don't send real emails)
             if (isset($this->settings['test_mode']) && $this->settings['test_mode']) {
                 $this->mailer->SMTPDebug = 0;
@@ -89,7 +93,7 @@ class EmailService
             $this->mailer->Host = $this->settings['smtp_host'];
             $this->mailer->Port = $this->settings['smtp_port'];
             
-            if (!empty($this->settings['smtp_username']) && !empty($this->settings['smtp_password'])) {
+            if (!$isMailHog && !empty($this->settings['smtp_username']) && !empty($this->settings['smtp_password'])) {
                 $this->mailer->SMTPAuth = true;
                 $this->mailer->Username = $this->settings['smtp_username'];
                 $this->mailer->Password = $this->settings['smtp_password'];
@@ -97,8 +101,10 @@ class EmailService
                 $this->mailer->SMTPAuth = false;
             }
             
-            if (!empty($this->settings['smtp_encryption']) && $this->settings['smtp_encryption'] !== 'none') {
+            if (!$isMailHog && !empty($this->settings['smtp_encryption']) && $this->settings['smtp_encryption'] !== 'none') {
                 $this->mailer->SMTPSecure = $this->settings['smtp_encryption'];
+            } else {
+                $this->mailer->SMTPSecure = false;
             }
             
             // Debug mode

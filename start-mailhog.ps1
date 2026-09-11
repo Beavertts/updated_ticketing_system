@@ -42,7 +42,7 @@ Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "📧 SMTP Server: localhost:1025" -ForegroundColor White
 Write-Host "🌐 Web Interface: http://localhost:8025" -ForegroundColor White
-Write-Host "🧪 Test Page: http://localhost/ticketing-system/public/test-email.php" -ForegroundColor White
+Write-Host "🧪 Test Page: http://localhost/ticketing_system/public/test-email.php" -ForegroundColor White
 Write-Host ""
 Write-Host "Press Ctrl+C to stop MailHog" -ForegroundColor Yellow
 Write-Host ""
