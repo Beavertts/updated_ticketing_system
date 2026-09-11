@@ -85,6 +85,45 @@ class AuthController
         include '../app/views/auth/register.php';
     }
 
+    public function forgotPassword()
+    {
+        $message = null;
+        $error = null;
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $email = trim($_POST['email'] ?? '');
+
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $error = 'Enter a valid email address.';
+            } else {
+                $userModel = new User();
+                $user = $userModel->findByEmail($email);
+
+                // Always show the same result for known and unknown addresses.
+                if ($user) {
+                    try {
+                        $token = $userModel->createPasswordSetupToken($user['id']);
+                        $resetLink = APP_URL . 'reset-password?token=' . rawurlencode($token);
+                        $expiresAt = date('Y-m-d H:i:s', time() + (24 * 3600));
+                        $emailService = new EmailService();
+                        $emailService->sendPasswordResetLink(
+                            $user['email'],
+                            trim($user['firstname'] . ' ' . $user['lastname']),
+                            $resetLink,
+                            $expiresAt
+                        );
+                    } catch (Exception $e) {
+                        error_log('Failed to send password reset email: ' . $e->getMessage());
+                    }
+                }
+
+                $message = 'If an account exists for that email, a password reset link has been sent. The link expires in 24 hours.';
+            }
+        }
+
+        include '../app/views/auth/forgot-password.php';
+    }
+
     /**
      * Process registration
      */

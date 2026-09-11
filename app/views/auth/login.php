@@ -369,8 +369,7 @@
         </form>
 
         <div class="login-footer">
-            <!-- Register link is intentionally disabled for this deployment. To enable, replace the span with an anchor tag. -->
-            Don't have an account? <span style="color: #bbb; pointer-events: none; cursor: not-allowed; text-decoration: none;">Register here (Disabled)</span>
+            <a href="<?php echo APP_URL; ?>forgot-password">Forgot password?</a>
         </div>
     </div>
 

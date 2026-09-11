@@ -190,6 +190,11 @@ switch ($action) {
         }
         break;
 
+    case 'forgot-password':
+        $controller = new AuthController();
+        $controller->forgotPassword();
+        break;
+
     case 'logout':
         $controller = new AuthController();
         $controller->logout();
