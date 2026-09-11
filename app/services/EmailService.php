@@ -146,7 +146,7 @@ class EmailService
             
             $this->mailer->Subject = "New Ticket #{$ticket['ticket_number']}: {$ticket['title']}";
             $this->mailer->Body = $this->getNewTicketEmailTemplate($ticket);
-            $this->mailer->AltBody = strip_tags($this->mailer->Body);
+            $this->mailer->AltBody = $this->toPlainText($this->mailer->Body);
             
             return $this->mailer->send();
             
@@ -171,7 +171,7 @@ class EmailService
             
             $this->mailer->Subject = "Ticket Assigned: #{$ticket['ticket_number']} - {$ticket['title']}";
             $this->mailer->Body = $this->getAssignmentEmailTemplate($ticket, $agentName);
-            $this->mailer->AltBody = strip_tags($this->mailer->Body);
+            $this->mailer->AltBody = $this->toPlainText($this->mailer->Body);
             
             return $this->mailer->send();
             
@@ -196,7 +196,7 @@ class EmailService
             
             $this->mailer->Subject = "Reply to Ticket #{$ticket['ticket_number']}: {$ticket['title']}";
             $this->mailer->Body = $this->getReplyEmailTemplate($ticket, $userName, $replyMessage);
-            $this->mailer->AltBody = strip_tags($this->mailer->Body);
+            $this->mailer->AltBody = $this->toPlainText($this->mailer->Body);
             
             return $this->mailer->send();
             
@@ -221,7 +221,7 @@ class EmailService
             
             $this->mailer->Subject = "Ticket #{$ticket['ticket_number']} Status Updated: {$newStatus}";
             $this->mailer->Body = $this->getStatusChangeEmailTemplate($ticket, $userName, $oldStatus, $newStatus);
-            $this->mailer->AltBody = strip_tags($this->mailer->Body);
+            $this->mailer->AltBody = $this->toPlainText($this->mailer->Body);
             
             return $this->mailer->send();
             
@@ -246,7 +246,7 @@ class EmailService
             
             $this->mailer->Subject = "Ticket Created: #{$ticket['ticket_number']} - {$ticket['title']}";
             $this->mailer->Body = $this->getTicketCreationEmailTemplate($ticket, $userName);
-            $this->mailer->AltBody = strip_tags($this->mailer->Body);
+            $this->mailer->AltBody = $this->toPlainText($this->mailer->Body);
             
             return $this->mailer->send();
             
@@ -271,7 +271,7 @@ class EmailService
             
             $this->mailer->Subject = "Ticket Closed: #{$ticket['ticket_number']} - {$ticket['title']}";
             $this->mailer->Body = $this->getTicketClosureEmailTemplate($ticket, $userName, $resolution);
-            $this->mailer->AltBody = strip_tags($this->mailer->Body);
+            $this->mailer->AltBody = $this->toPlainText($this->mailer->Body);
             
             return $this->mailer->send();
             
@@ -594,12 +594,24 @@ class EmailService
             $expiresFormatted = date('F j, Y \a\t g:i A', strtotime($expiresAt));
             
             $this->mailer->Body = $this->getPasswordResetTemplate($userName, $resetLink, $expiresFormatted);
+            $this->mailer->AltBody = $this->toPlainText($this->mailer->Body);
             
             return $this->mailer->send();
         } catch (Exception $e) {
             error_log("Password reset email error: " . $this->mailer->ErrorInfo);
             throw $e;
         }
+    }
+
+    private function toPlainText($html)
+    {
+        $text = preg_replace('/<(style|script)\b[^>]*>.*?<\/\1>/is', '', $html);
+        $text = strip_tags($text ?? $html);
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = preg_replace('/[ \t]+/', ' ', $text);
+        $text = preg_replace('/\R{3,}/', "\n\n", $text);
+
+        return trim($text);
     }
 
     /**
