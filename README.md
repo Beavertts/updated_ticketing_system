@@ -122,7 +122,7 @@ ticketing-system/
 Navigate to `http://your-domain/ticketing-system/public/login` and enter your credentials.
 
 ### Creating a Ticket
-1. Log in as a regular user
+1. Log in as a regular user or create a ticket as a guest at http://your-domain/ticketing_system/public/guest
 2. Click "Create Ticket"
 3. Fill in the form with title, description, category, and priority
 4. Submit the form
