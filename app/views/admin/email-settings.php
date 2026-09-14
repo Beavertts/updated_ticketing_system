@@ -99,6 +99,8 @@ if (!defined('APP_NAME')) {
         .logout { color: #667eea; text-decoration: none; font-weight: 600; }
     </style>
     <link rel="stylesheet" href="<?php echo APP_URL; ?>css/style.css">
+
+<script src="<?php echo APP_URL; ?>js/loading-indicator.js"></script>
 </head>
 <body>
     <div class="container">
@@ -421,7 +423,7 @@ if (!defined('APP_NAME')) {
             if (confirm('Send a test email using this configuration?')) {
                 const formData = new FormData();
                 formData.append('id', id);
-                
+                if (window.LoadingIndicator) LoadingIndicator.showOverlay('Testing connection...');
                 fetch('?action=test-connection', {
                     method: 'POST',
                     body: formData
@@ -433,6 +435,9 @@ if (!defined('APP_NAME')) {
                     } else {
                         alert('❌ ' + data.message);
                     }
+                })
+                .finally(() => {
+                    if (window.LoadingIndicator) LoadingIndicator.hideOverlay();
                 });
             }
         }

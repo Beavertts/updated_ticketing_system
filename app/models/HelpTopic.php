@@ -34,6 +34,44 @@ class HelpTopic
     }
 
     /**
+     * Return the subjects column for a group ('user' keeps the legacy column).
+     */
+    public static function subjectsColumn($group)
+    {
+        if ($group === 'admin') return 'subjects_admin';
+        if ($group === 'guest') return 'subjects_guest';
+        return 'subjects';
+    }
+
+    /**
+     * Get all help topics with the subject options for a given group,
+     * exposing them under the standard `subjects` key.
+     */
+    public function getAllForGroup($group = 'user')
+    {
+        $col = self::subjectsColumn($group);
+        $query = "SELECT *" . ($col === 'subjects' ? '' : ", $col AS subjects") .
+                 " FROM " . $this->table . " ORDER BY name ASC";
+        $stmt = $this->db->prepare($query);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Get the raw subjects JSON string for a topic within a group.
+     */
+    public function getSubjectsForGroup($id, $group = 'user')
+    {
+        $col = self::subjectsColumn($group);
+        $query = "SELECT $col AS subjects FROM " . $this->table . " WHERE id = :id LIMIT 1";
+        $stmt = $this->db->prepare($query);
+        $stmt->bindParam(':id', $id);
+        $stmt->execute();
+        $row = $stmt->fetch();
+        return $row ? $row['subjects'] : null;
+    }
+
+    /**
      * Get help topic by ID
      */
     public function getById($id)
@@ -101,6 +139,24 @@ class HelpTopic
         $query = "DELETE FROM " . $this->table . " WHERE id = :id";
         $stmt = $this->db->prepare($query);
         $stmt->bindParam(':id', $id);
+        return $stmt->execute();
+    }
+
+    /**
+     * Update predefined subject options for a help topic within a group
+     * Accepts JSON array of strings: ["Internet is down", "Cannot login", ...]
+     */
+    public function updateSubjects($id, $subjectsJson, $group = 'user')
+    {
+        $col = self::subjectsColumn($group);
+        $query = "UPDATE " . $this->table . " 
+                  SET $col = :subjects, updated_at = NOW() 
+                  WHERE id = :id";
+
+        $stmt = $this->db->prepare($query);
+        $stmt->bindParam(':id', $id);
+        $stmt->bindParam(':subjects', $subjectsJson);
+
         return $stmt->execute();
     }
 

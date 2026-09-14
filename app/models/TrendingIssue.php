@@ -81,6 +81,11 @@ class TrendingIssue
             $timeLimit = date('Y-m-d H:i:s', strtotime("-{$rule['time_window_hours']} hours"));
 
             if ($rule['rule_type'] === 'help_topic' && $helpTopicId) {
+                // Skip rules that are scoped to a different specific help topic
+                if (!empty($rule['help_topic_id']) && (int)$rule['help_topic_id'] !== (int)$helpTopicId) {
+                    continue;
+                }
+
                 // Count occurrences of this help topic from different users
                 $count = $this->countHelpTopicOccurrences($helpTopicId, $timeLimit, $excludeUserId);
                 
@@ -191,49 +196,63 @@ class TrendingIssue
     }
 
     /**
-     * Get trending help topics in the last X hours
+     * Get trending help topics within a date range
      */
-    public function getTrendingHelpTopics($hours = 24, $limit = 10)
+    public function getTrendingHelpTopics($startDate = null, $endDate = null, $limit = 10)
     {
-        $timeLimit = date('Y-m-d H:i:s', strtotime("-{$hours} hours"));
+        if (!$startDate) {
+            $startDate = date('Y-m-d', strtotime('-7 days'));
+        }
+        if (!$endDate) {
+            $endDate = date('Y-m-d');
+        }
 
         $query = "SELECT ht.id, ht.name as topic_name, COUNT(DISTINCT io.user_id) as unique_users,
                          COUNT(*) as occurrence_count,
                          MAX(io.created_at) as last_occurrence
                   FROM " . $this->occurrenceTable . " io
                   JOIN help_topics ht ON io.help_topic_id = ht.id
-                  WHERE io.created_at >= :time_limit
+                  WHERE io.created_at >= :start_date
+                    AND io.created_at < DATE_ADD(:end_date, INTERVAL 1 DAY)
                   GROUP BY ht.id, ht.name
                   HAVING unique_users >= 2
                   ORDER BY unique_users DESC, occurrence_count DESC
                   LIMIT :limit";
 
         $stmt = $this->db->prepare($query);
-        $stmt->bindParam(':time_limit', $timeLimit);
+        $stmt->bindParam(':start_date', $startDate);
+        $stmt->bindParam(':end_date', $endDate);
         $stmt->bindParam(':limit', $limit, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll();
     }
 
     /**
-     * Get trending subject patterns in the last X hours
+     * Get trending subject patterns within a date range
      */
-    public function getTrendingSubjects($hours = 24, $limit = 10)
+    public function getTrendingSubjects($startDate = null, $endDate = null, $limit = 10)
     {
-        $timeLimit = date('Y-m-d H:i:s', strtotime("-{$hours} hours"));
+        if (!$startDate) {
+            $startDate = date('Y-m-d', strtotime('-7 days'));
+        }
+        if (!$endDate) {
+            $endDate = date('Y-m-d');
+        }
 
         $query = "SELECT subject_normalized, COUNT(DISTINCT user_id) as unique_users,
                          COUNT(*) as occurrence_count,
                          MAX(created_at) as last_occurrence
                   FROM " . $this->occurrenceTable . "
-                  WHERE created_at >= :time_limit
+                  WHERE created_at >= :start_date
+                    AND created_at < DATE_ADD(:end_date, INTERVAL 1 DAY)
                   GROUP BY subject_hash, subject_normalized
                   HAVING unique_users >= 2
                   ORDER BY unique_users DESC, occurrence_count DESC
                   LIMIT :limit";
 
         $stmt = $this->db->prepare($query);
-        $stmt->bindParam(':time_limit', $timeLimit);
+        $stmt->bindParam(':start_date', $startDate);
+        $stmt->bindParam(':end_date', $endDate);
         $stmt->bindParam(':limit', $limit, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll();
@@ -267,8 +286,12 @@ class TrendingIssue
      */
     public function updateRule($id, $data)
     {
+        $helpTopicId = $this->resolveHelpTopicId($data);
+
         $query = "UPDATE " . $this->rulesTable . "
                   SET rule_name = :rule_name,
+                      rule_type = :rule_type,
+                      help_topic_id = :help_topic_id,
                       occurrence_count = :occurrence_count,
                       time_window_hours = :time_window_hours,
                       escalate_to_priority = :escalate_to_priority,
@@ -279,6 +302,12 @@ class TrendingIssue
         $stmt = $this->db->prepare($query);
         $stmt->bindParam(':id', $id);
         $stmt->bindParam(':rule_name', $data['rule_name']);
+        $stmt->bindParam(':rule_type', $data['rule_type']);
+        if ($helpTopicId !== null) {
+            $stmt->bindValue(':help_topic_id', $helpTopicId, PDO::PARAM_INT);
+        } else {
+            $stmt->bindValue(':help_topic_id', null, PDO::PARAM_NULL);
+        }
         $stmt->bindParam(':occurrence_count', $data['occurrence_count']);
         $stmt->bindParam(':time_window_hours', $data['time_window_hours']);
         $stmt->bindParam(':escalate_to_priority', $data['escalate_to_priority']);
@@ -292,14 +321,21 @@ class TrendingIssue
      */
     public function createRule($data)
     {
+        $helpTopicId = $this->resolveHelpTopicId($data);
+
         $query = "INSERT INTO " . $this->rulesTable . "
-                  (rule_name, rule_type, occurrence_count, time_window_hours, escalate_to_priority, is_active)
+                  (rule_name, rule_type, help_topic_id, occurrence_count, time_window_hours, escalate_to_priority, is_active)
                   VALUES
-                  (:rule_name, :rule_type, :occurrence_count, :time_window_hours, :escalate_to_priority, :is_active)";
+                  (:rule_name, :rule_type, :help_topic_id, :occurrence_count, :time_window_hours, :escalate_to_priority, :is_active)";
 
         $stmt = $this->db->prepare($query);
         $stmt->bindParam(':rule_name', $data['rule_name']);
         $stmt->bindParam(':rule_type', $data['rule_type']);
+        if ($helpTopicId !== null) {
+            $stmt->bindValue(':help_topic_id', $helpTopicId, PDO::PARAM_INT);
+        } else {
+            $stmt->bindValue(':help_topic_id', null, PDO::PARAM_NULL);
+        }
         $stmt->bindParam(':occurrence_count', $data['occurrence_count']);
         $stmt->bindParam(':time_window_hours', $data['time_window_hours']);
         $stmt->bindParam(':escalate_to_priority', $data['escalate_to_priority']);
@@ -309,6 +345,21 @@ class TrendingIssue
             return $this->db->lastInsertId();
         }
         return false;
+    }
+
+    /**
+     * Resolve the help topic ID from submitted data
+     * Supports both 'help_topic_id' and 'specific_topic_id' keys
+     */
+    private function resolveHelpTopicId($data)
+    {
+        if (!empty($data['help_topic_id'])) {
+            return (int)$data['help_topic_id'];
+        }
+        if (!empty($data['specific_topic_id'])) {
+            return (int)$data['specific_topic_id'];
+        }
+        return null;
     }
 
     /**

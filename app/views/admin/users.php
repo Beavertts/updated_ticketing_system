@@ -187,6 +187,24 @@
             background: #f9f9f9;
         }
 
+        .clickable-row {
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .clickable-row:hover {
+            background: #eef0ff;
+        }
+
+        .clickable-card {
+            cursor: pointer;
+            transition: box-shadow 0.15s ease;
+        }
+
+        .clickable-card:hover {
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+        }
+
         .badge {
             display: inline-block;
             padding: 5px 10px;
@@ -536,8 +554,21 @@
                 border: 1px solid #ddd;
             }
         }
+
+        /* Registered & Guest users are always rows-and-columns lists (never cards) */
+        .user-list-table.users-table {
+            display: table !important;
+            width: 100%;
+        }
+
+        .user-list-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
     </style>
     <link rel="stylesheet" href="<?php echo APP_URL; ?>css/style.css">
+
+<script src="<?php echo APP_URL; ?>js/loading-indicator.js"></script>
 </head>
 
 <body>
@@ -605,23 +636,23 @@
                 <?php
                 // Categorize users
                 $staffUsers = array_filter($users, fn($u) => $u['role'] === ROLE_ADMIN || $u['role'] === ROLE_AGENT);
-                $clientUsers = array_filter($users, fn($u) => $u['role'] === ROLE_USER);
-                $guestUsers = array_filter($users, fn($u) => $u['role'] === 'guest');
+                $clientUsers = array_filter($users, fn($u) => $u['role'] === ROLE_USER && (empty($u['guest_origin']) || !empty($u['guest_converted_at'])));
+                $guestUsers = array_filter($users, fn($u) => $u['role'] === ROLE_USER && !empty($u['guest_origin']) && empty($u['guest_converted_at']));
                 ?>
 
                 <!-- User Category Tabs -->
                 <div class="user-tabs">
                     <button class="user-tab active" onclick="showUserCategory('staff')">
                         👥 Staff (Agents & Admins)
-                        <span class="user-tab-count"><?php echo count($staffUsers); ?></span>
+                        <span class="user-tab-count"><?php echo $staffTotal; ?></span>
                     </button>
                     <button class="user-tab" onclick="showUserCategory('clients')">
                         👤 Registered Users
-                        <span class="user-tab-count"><?php echo count($clientUsers); ?></span>
+                        <span class="user-tab-count"><?php echo $clientTotal; ?></span>
                     </button>
                     <button class="user-tab" onclick="showUserCategory('guests')">
                         🎭 Guest Users
-                        <span class="user-tab-count"><?php echo count($guestUsers); ?></span>
+                        <span class="user-tab-count"><?php echo $guestTotal; ?></span>
                     </button>
                 </div>
 
@@ -795,135 +826,43 @@
                             <p class="category-description">Users who have created accounts to submit and track tickets</p>
                         </div>
                     </div>
-                    <table class="users-table">
+                    <div class="user-list-scroll">
+                    <table class="users-table user-list-table">
                         <thead>
                             <tr>
                                 <th>Name</th>
-                                <th>Email</th>
-                                <th>Student ID</th>
-                                <th>Phone</th>
-                                <th>Account Status</th>
-                                <th>Joined</th>
-                                <th>Action</th>
+                                <th>Created At</th>
+                                <th>Updated At</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (count($clientUsers) > 0): ?>
                                 <?php foreach ($clientUsers as $user): ?>
-                                    <?php
-                                    // Check if user has a guest password (starts with 'guest_')
-                                    $isGuestAccount = strpos($user['password'] ?? '', '$2y$') === 0 && strlen($user['password']) > 60;
-                                    // Guest passwords are hashed but we can detect them by checking if they were created via guest form
-                                    // We'll assume any user without a reset_token and old password is a potential guest
-                                    ?>
-                                    <tr>
-                                        <td><?php echo htmlspecialchars($user['firstname'] . ' ' . $user['lastname']); ?></td>
-                                        <td><?php echo htmlspecialchars($user['email']); ?></td>
-                                        <td><?php echo htmlspecialchars($user['student_id'] ?? 'N/A'); ?></td>
-                                        <td><?php echo htmlspecialchars($user['phone'] ?? 'N/A'); ?></td>
+                                    <tr class="clickable-row" onclick="window.location.href='<?php echo APP_URL; ?>admin/user?id=<?php echo $user['id']; ?>'">
                                         <td>
-                                            <?php if (strpos($user['firstname'], '(Guest)') !== false || strpos($user['lastname'], '(Guest)') !== false): ?>
-                                                <span class="badge" style="background: #ff9800; color: white;">Guest Created</span>
-                                            <?php else: ?>
-                                                <span class="badge" style="background: #4caf50; color: white;">Registered</span>
-                                            <?php endif; ?>
+                                            <div style="display: flex; align-items: center; gap: 10px;">
+                                                <div style="width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px;">
+                                                    <?php echo strtoupper(substr($user['firstname'], 0, 1) . substr($user['lastname'], 0, 1)); ?>
+                                                </div>
+                                                <div>
+                                                    <div style="font-weight: 600; color: #333;"><?php echo htmlspecialchars($user['firstname'] . ' ' . $user['lastname']); ?></div>
+                                                    <div style="font-size: 12px; color: #888;"><?php echo htmlspecialchars($user['email']); ?></div>
+                                                </div>
+                                            </div>
                                         </td>
                                         <td><?php echo date('M d, Y', strtotime($user['created_at'])); ?></td>
-                                        <td>
-                                            <?php if (strpos($user['firstname'], '(Guest)') !== false || strpos($user['lastname'], '(Guest)') !== false): ?>
-                                                <button onclick="sendWelcomeEmail(<?php echo $user['id']; ?>, '<?php echo htmlspecialchars($user['email']); ?>')" class="btn-small" style="background: #4caf50; color: white; border: none; padding: 6px 12px; border-radius: 3px; font-size: 12px; font-weight: 600; cursor: pointer; margin-right: 5px;">
-                                                    📧 Send Login Link
-                                                </button>
-                                            <?php endif; ?>
-                                            <?php if (Auth::isSuperAdmin()): ?>
-                                            <form method="POST" action="<?php echo APP_URL; ?>admin-delete-user" style="display: inline;">
-                                                <input type="hidden" name="user_id" value="<?php echo $user['id']; ?>">
-                                                <button type="submit" class="btn-small btn-delete" onclick="return confirm('Are you sure you want to delete this user?')">Delete</button>
-                                            </form>
-                                            <?php endif; ?>
-                                        </td>
+                                        <td><?php echo date('M d, Y', strtotime($user['updated_at'])); ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             <?php else: ?>
                                 <tr>
-                                    <td colspan="7" style="text-align: center; padding: 40px; color: #999;">
+                                    <td colspan="3" style="text-align: center; padding: 40px; color: #999;">
                                         No registered users found
                                     </td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>
                     </table>
-                    
-                    <!-- Mobile Cards for Registered Users -->
-                    <div class="users-mobile">
-                        <?php if (count($clientUsers) > 0): ?>
-                            <?php foreach ($clientUsers as $user): ?>
-                                <?php
-                                $isGuestCreated = strpos($user['firstname'], '(Guest)') !== false || strpos($user['lastname'], '(Guest)') !== false;
-                                $initials = strtoupper(substr($user['firstname'], 0, 1) . substr($user['lastname'], 0, 1));
-                                ?>
-                                <div class="user-card">
-                                    <div class="user-card-header">
-                                        <div class="user-avatar"><?php echo $initials; ?></div>
-                                        <div class="user-card-info">
-                                            <div class="user-name"><?php echo htmlspecialchars($user['firstname'] . ' ' . $user['lastname']); ?></div>
-                                            <div class="user-email"><?php echo htmlspecialchars($user['email']); ?></div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="user-card-body">
-                                        <div class="user-meta-item">
-                                            <div class="user-meta-label">Student ID</div>
-                                            <div><?php echo htmlspecialchars($user['student_id'] ?? 'N/A'); ?></div>
-                                        </div>
-                                        
-                                        <div class="user-meta-item">
-                                            <div class="user-meta-label">Phone</div>
-                                            <div><?php echo htmlspecialchars($user['phone'] ?? 'N/A'); ?></div>
-                                        </div>
-                                        
-                                        <div class="user-meta-item">
-                                            <div class="user-meta-label">Account Status</div>
-                                            <div class="badges-container">
-                                                <?php if ($isGuestCreated): ?>
-                                                    <span class="badge" style="background: #ff9800; color: white;">Guest Created</span>
-                                                <?php else: ?>
-                                                    <span class="badge" style="background: #4caf50; color: white;">Registered</span>
-                                                <?php endif; ?>
-                                            </div>
-                                        </div>
-                                        
-                                        <div class="user-meta-item">
-                                            <div class="user-meta-label">Joined</div>
-                                            <div><?php echo date('M d, Y', strtotime($user['created_at'])); ?></div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="user-card-actions">
-                                        <?php if ($isGuestCreated): ?>
-                                            <button onclick="sendWelcomeEmail(<?php echo $user['id']; ?>, '<?php echo htmlspecialchars($user['email']); ?>')" 
-                                                    class="btn btn-primary" style="width: 100%; justify-content: center;">
-                                                <i class="fas fa-envelope"></i> Send Login Link
-                                            </button>
-                                        <?php endif; ?>
-                                        
-                                        <?php if (Auth::isSuperAdmin()): ?>
-                                            <form method="POST" action="<?php echo APP_URL; ?>admin-delete-user">
-                                                <input type="hidden" name="user_id" value="<?php echo $user['id']; ?>">
-                                                <button type="submit" class="btn btn-danger" style="width: 100%; justify-content: center;" 
-                                                        onclick="return confirm('Are you sure you want to delete this user?')">
-                                                    <i class="fas fa-trash"></i> Delete User
-                                                </button>
-                                            </form>
-                                        <?php endif; ?>
-                                    </div>
-                                </div>
-                            <?php endforeach; ?>
-                        <?php else: ?>
-                            <div style="text-align: center; padding: 40px; color: #999;">
-                                No registered users found
-                            </div>
-                        <?php endif; ?>
                     </div>
                 </div>
 
@@ -935,94 +874,43 @@
                             <p class="category-description">Users who submitted tickets without creating an account</p>
                         </div>
                     </div>
-                    <table class="users-table">
+                    <div class="user-list-scroll">
+                    <table class="users-table user-list-table">
                         <thead>
                             <tr>
                                 <th>Name</th>
-                                <th>Email</th>
-                                <th>Last Activity</th>
-                                <th>Action</th>
+                                <th>Created At</th>
+                                <th>Updated At</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (count($guestUsers) > 0): ?>
                                 <?php foreach ($guestUsers as $user): ?>
-                                    <tr>
-                                        <td><?php echo htmlspecialchars($user['firstname'] . ' ' . $user['lastname']); ?></td>
-                                        <td><?php echo htmlspecialchars($user['email']); ?></td>
-                                        <td><?php echo date('M d, Y', strtotime($user['created_at'])); ?></td>
+                                    <tr class="clickable-row" onclick="window.location.href='<?php echo APP_URL; ?>admin/user?id=<?php echo $user['id']; ?>'">
                                         <td>
-                                            <?php if (Auth::isSuperAdmin()): ?>
-                                            <form method="POST" action="<?php echo APP_URL; ?>admin-delete-user" style="display: inline;">
-                                                <input type="hidden" name="user_id" value="<?php echo $user['id']; ?>">
-                                                <button type="submit" class="btn-small btn-delete" onclick="return confirm('Are you sure you want to delete this guest user?')">Delete</button>
-                                            </form>
-                                            <?php else: ?>
-                                            <span style="color: #999;">—</span>
-                                            <?php endif; ?>
+                                            <div style="display: flex; align-items: center; gap: 10px;">
+                                                <div style="width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px;">
+                                                    <?php echo strtoupper(substr($user['firstname'], 0, 1) . substr($user['lastname'], 0, 1)); ?>
+                                                </div>
+                                                <div>
+                                                    <div style="font-weight: 600; color: #333;"><?php echo htmlspecialchars($user['firstname'] . ' ' . $user['lastname']); ?></div>
+                                                    <div style="font-size: 12px; color: #888;"><?php echo htmlspecialchars($user['email']); ?></div>
+                                                </div>
+                                            </div>
                                         </td>
+                                        <td><?php echo date('M d, Y', strtotime($user['created_at'])); ?></td>
+                                        <td><?php echo date('M d, Y', strtotime($user['updated_at'])); ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             <?php else: ?>
                                 <tr>
-                                    <td colspan="4" style="text-align: center; padding: 40px; color: #999;">
+                                    <td colspan="3" style="text-align: center; padding: 40px; color: #999;">
                                         No guest users found
                                     </td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>
                     </table>
-                    
-                    <!-- Mobile Cards for Guest Users -->
-                    <div class="users-mobile">
-                        <?php if (count($guestUsers) > 0): ?>
-                            <?php foreach ($guestUsers as $user): ?>
-                                <?php
-                                $initials = strtoupper(substr($user['firstname'], 0, 1) . substr($user['lastname'], 0, 1));
-                                ?>
-                                <div class="user-card" style="border-left-color: #ff9800;">
-                                    <div class="user-card-header">
-                                        <div class="user-avatar" style="background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);">
-                                            <?php echo $initials; ?>
-                                        </div>
-                                        <div class="user-card-info">
-                                            <div class="user-name"><?php echo htmlspecialchars($user['firstname'] . ' ' . $user['lastname']); ?></div>
-                                            <div class="user-email"><?php echo htmlspecialchars($user['email']); ?></div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="user-card-body">
-                                        <div class="user-meta-item">
-                                            <div class="user-meta-label">Account Type</div>
-                                            <div class="badges-container">
-                                                <span class="badge" style="background: #ff9800; color: white;">Guest User</span>
-                                            </div>
-                                        </div>
-                                        
-                                        <div class="user-meta-item">
-                                            <div class="user-meta-label">Last Activity</div>
-                                            <div><?php echo date('M d, Y', strtotime($user['created_at'])); ?></div>
-                                        </div>
-                                    </div>
-                                    
-                                    <?php if (Auth::isSuperAdmin()): ?>
-                                    <div class="user-card-actions">
-                                        <form method="POST" action="<?php echo APP_URL; ?>admin-delete-user">
-                                            <input type="hidden" name="user_id" value="<?php echo $user['id']; ?>">
-                                            <button type="submit" class="btn btn-danger" style="width: 100%; justify-content: center;" 
-                                                    onclick="return confirm('Are you sure you want to delete this guest user?')">
-                                                <i class="fas fa-trash"></i> Delete User
-                                            </button>
-                                        </form>
-                                    </div>
-                                    <?php endif; ?>
-                                </div>
-                            <?php endforeach; ?>
-                        <?php else: ?>
-                            <div style="text-align: center; padding: 40px; color: #999;">
-                                No guest users found
-                            </div>
-                        <?php endif; ?>
                     </div>
                 </div>
 

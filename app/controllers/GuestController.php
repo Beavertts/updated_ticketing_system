@@ -14,8 +14,11 @@ class GuestController
     {
         // Fetch help topics for the category dropdown
         $departmentModel = new Department();
-        $helpTopics = $departmentModel->getAllHelpTopics();
-        
+        $helpTopics = $departmentModel->getAllHelpTopics('guest');
+
+        $formSettings = (new TicketFormSettings())->get('guest');
+        $formFields = (new TicketFormField())->getActive('guest');
+
         include '../app/views/guest/create-ticket.php';
     }
 
@@ -25,6 +28,7 @@ class GuestController
     public function storeTicket()
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $formFields = (new TicketFormField())->getActive('guest');
             $email = $_POST['email'] ?? '';
             $fullname = $_POST['fullname'] ?? '';
             $phone = $_POST['phone'] ?? '';
@@ -81,6 +85,19 @@ class GuestController
                 $errors[] = 'Description is required';
             }
 
+            // Validate custom form fields
+            $customFields = [];
+            if (!empty($formFields)) {
+                foreach ($formFields as $field) {
+                    $value = trim((string)($_POST['custom_fields'][$field['id']] ?? ''));
+                    if ($value !== '') {
+                        $customFields[$field['label']] = $value;
+                    } elseif ($field['is_required']) {
+                        $errors[] = 'Please fill in "' . $field['label'] . '"';
+                    }
+                }
+            }
+
             if (!empty($errors)) {
                 include '../app/views/guest/create-ticket.php';
                 return;
@@ -99,7 +116,7 @@ class GuestController
                 // Split fullname into first and last name
                 $nameParts = explode(' ', trim($fullname), 2);
                 $firstname = $nameParts[0];
-                $lastname = isset($nameParts[1]) ? $nameParts[1] . ' (Guest)' : '(Guest)';
+                $lastname = isset($nameParts[1]) ? $nameParts[1] : '';
                 
                 $data = [
                     'firstname' => $firstname,
@@ -107,6 +124,7 @@ class GuestController
                     'email' => $email,
                     'password' => password_hash('guest_' . uniqid(), PASSWORD_DEFAULT),
                     'role' => ROLE_USER,
+                    'guest_origin' => 1,
                     'student_id' => $student_id ?: null,
                     'phone' => $phone ?: null,
                     'ext' => $ext ?: null,
@@ -139,6 +157,7 @@ class GuestController
                 'user_id' => $userId,
                 'title' => $title,
                 'description' => $description,
+                'custom_fields' => empty($customFields) ? null : json_encode($customFields),
                 'status' => STATUS_OPEN,
                 'priority' => $priority,
                 'category' => $categoryName,
@@ -159,8 +178,10 @@ class GuestController
                 // Record occurrence for trending analysis
                 $trendingModel->recordOccurrence($actualTicketId, $userId, $title, $category);
                 
-                // Re-check trending AFTER recording this occurrence to see if threshold is NOW met
-                $trendCheck = $trendingModel->checkForEscalation($title, $category, $userId);
+                // Re-check trending AFTER recording this occurrence to see if threshold is NOW met.
+                // The current user is NOT excluded here, so this ticket counts toward the threshold
+                // and the batch escalation below can escalate ALL matching tickets (existing + this one).
+                $trendCheck = $trendingModel->checkForEscalation($title, $category, null);
                 
                 // Check if this ticket triggered trending threshold - if so, escalate related tickets
                 if ($trendCheck['should_escalate']) {
@@ -187,7 +208,7 @@ class GuestController
                         $activityLog = new ActivityLog();
                         $activityLog->create([
                             'ticket_id' => null, // Batch action, not specific to one ticket
-                            'user_id' => 0, // System action
+                            'user_id' => null, // System action
                             'action' => 'trending_batch_escalation',
                             'description' => "Trending threshold reached: " . count($escalatedTicketIds) . " tickets auto-escalated to {$trendCheck['priority']}. Reason: {$trendCheck['reason']}"
                         ]);

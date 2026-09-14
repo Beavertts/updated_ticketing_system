@@ -547,6 +547,8 @@
         }
     </style>
     <link rel="stylesheet" href="<?php echo APP_URL; ?>css/style.css">
+
+<script src="<?php echo APP_URL; ?>js/loading-indicator.js"></script>
 </head>
 <body>
     <div class="container">
@@ -700,6 +702,31 @@
                                     or check the <code style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px; color: white;">PERMISSIONS_REFERENCE.md</code> file in your project root
                                 </span>
                             </div>
+                        </div>
+
+                        <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.3);">
+                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                <strong style="color: white; font-size: 14px;">📂 Modules you can add permissions under:</strong>
+                                <?php
+                                $availableModules = [
+                                    ['tickets', 'Ticket lifecycle & queue'],
+                                    ['users', 'User & agent accounts'],
+                                    ['departments', 'Departments & help topics'],
+                                    ['admin', 'Admin panel & global controls'],
+                                    ['reports', 'Stats, analytics & exports'],
+                                    ['settings', 'Email, SLA & system config'],
+                                ];
+                                foreach ($availableModules as $mod) : ?>
+                                    <span title="<?php echo htmlspecialchars($mod[1]); ?>"
+                                          style="display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35); color: white; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;">
+                                        <code style="background: rgba(255,255,255,0.22); padding: 1px 6px; border-radius: 4px; color: white;"><?php echo htmlspecialchars($mod[0]); ?></code>
+                                        <?php echo htmlspecialchars($mod[1]); ?>
+                                    </span>
+                                <?php endforeach; ?>
+                            </div>
+                            <p style="margin: 12px 0 0 0; color: rgba(255,255,255,0.9); font-size: 13px; line-height: 1.6;">
+                                Permissions follow the <code style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px; color: white;">module.action</code> naming convention — e.g. <code style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px; color: white;">ticket.create</code>, <code style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px; color: white;">user.view_all</code>. Pick a module below, then choose an action for the permission you are adding.
+                            </p>
                         </div>
                     </div>
 

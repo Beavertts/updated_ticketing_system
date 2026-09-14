@@ -441,6 +441,8 @@
         }
     </style>
     <link rel="stylesheet" href="<?php echo APP_URL; ?>css/style.css">
+
+<script src="<?php echo APP_URL; ?>js/loading-indicator.js"></script>
 </head>
 
 <body>
@@ -479,22 +481,12 @@
 
         <form method="POST" action="<?php echo APP_URL; ?>create-ticket" enctype="multipart/form-data">
             <div class="form-group">
-                <label for="title">Ticket Title</label>
-                <input type="text" id="title" name="title" required value="<?php echo isset($_POST['title']) ? htmlspecialchars($_POST['title']) : ''; ?>">
-            </div>
-
-            <div class="form-group">
-                <label for="description">Description</label>
-                <textarea id="description" name="description" required><?php echo isset($_POST['description']) ? htmlspecialchars($_POST['description']) : ''; ?></textarea>
-            </div>
-
-            <div class="form-group">
                 <label for="category">Help Topic</label>
-                <select id="category" name="category" required>
+                <select id="category" name="category" required onchange="applySubjectField(this.value, true)">
                     <option value="">-- Select Help Topic --</option>
                     <?php if (isset($helpTopics) && !empty($helpTopics)): ?>
                         <?php foreach ($helpTopics as $topic): ?>
-                            <option value="<?php echo htmlspecialchars($topic['id']); ?>">
+                            <option value="<?php echo htmlspecialchars($topic['id']); ?>" <?php echo (isset($_POST['category']) && (string)$_POST['category'] === (string)$topic['id']) ? 'selected' : ''; ?>>
                                 <?php echo htmlspecialchars($topic['name']); ?>
                             </option>
                         <?php endforeach; ?>
@@ -505,6 +497,21 @@
             </div>
 
             <div class="form-group">
+                <label for="title">Ticket Subject</label>
+                <div id="subject-field">
+                    <input type="text" id="title" name="title" required value="<?php echo isset($_POST['title']) ? htmlspecialchars($_POST['title']) : ''; ?>">
+                    <select id="title-select" name="" style="display: none;"></select>
+                </div>
+                <small id="subject-hint" style="color: #666;"></small>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" required><?php echo isset($_POST['description']) ? htmlspecialchars($_POST['description']) : ''; ?></textarea>
+            </div>
+
+            <?php if (($formSettings['show_priority'] ?? 1) && (($formSettings['subject_type'] ?? 'text') !== 'select')): ?>
+            <div class="form-group" id="field-priority">
                 <label for="priority">Priority</label>
                 <select id="priority" name="priority" required>
                     <option value="<?php echo PRIORITY_LOW; ?>">Low</option>
@@ -513,37 +520,80 @@
                     <option value="<?php echo PRIORITY_URGENT; ?>">Urgent</option>
                 </select>
             </div>
+            <?php endif; ?>
 
-            <div class="form-group">
+            <?php if (($formSettings['show_phone'] ?? 1)): ?>
+            <div class="form-group" id="field-phone">
                 <label for="phone">Phone Number</label>
                 <div class="phone-group">
                     <div>
                         <input type="tel" id="phone" name="phone" value="<?php echo isset($_POST['phone']) ? htmlspecialchars($_POST['phone']) : ''; ?>" placeholder="Phone Number">
                     </div>
+                    <?php if (($formSettings['show_ext'] ?? 1)): ?>
                     <div class="ext-wrapper">
                         <label for="ext">Ext</label>
                         <input type="text" id="ext" name="ext" value="<?php echo isset($_POST['ext']) ? htmlspecialchars($_POST['ext']) : ''; ?>" placeholder="-">
                     </div>
+                    <?php endif; ?>
                 </div>
             </div>
+            <?php endif; ?>
 
-            <div class="form-group">
+            <?php if (($formSettings['show_student_id'] ?? 1)): ?>
+            <div class="form-group" id="field-student-id">
                 <label for="student_id">Student ID or Staff ID</label>
                 <input type="text" id="student_id" name="student_id" value="<?php echo isset($_POST['student_id']) ? htmlspecialchars($_POST['student_id']) : ''; ?>">
             </div>
+            <?php endif; ?>
 
-            <div class="form-group">
+            <?php if (($formSettings['show_vodafone'] ?? 1)): ?>
+            <div class="form-group" id="field-vodafone">
                 <label for="vodafone">School Vodafone Number</label>
                 <input type="tel" id="vodafone" name="vodafone" value="<?php echo isset($_POST['vodafone']) ? htmlspecialchars($_POST['vodafone']) : ''; ?>">
             </div>
+            <?php endif; ?>
 
-            <div class="form-group">
+            <?php if (($formSettings['show_attachments'] ?? 1)): ?>
+            <div class="form-group" id="field-attachments">
                 <label for="attachments">Attachments (Optional)</label>
                 <input type="file" id="attachments" name="attachments[]" multiple accept=".jpg,.jpeg,.png,.gif,.pdf">
                 <small style="display: block; margin-top: 5px; color: #666;">
                     You can attach images (JPG, PNG, GIF) or PDF files. Maximum 5MB per file.
                 </small>
             </div>
+            <?php endif; ?>
+
+            <?php if (!empty($formFields)): ?>
+            <div style="border-top: 1px solid #eee; margin: 25px 0; padding-top: 5px;">
+                <h4 style="color: #333; margin-bottom: 5px;">Additional Information</h4>
+                <small style="color: #888;">Optional extra details for this ticket.</small>
+                <?php foreach ($formFields as $field):
+                    $fvalue = isset($_POST['custom_fields'][$field['id']]) ? $_POST['custom_fields'][$field['id']] : '';
+                    $fieldOptions = json_decode($field['options'] ?? '', true);
+                    $requiredMark = $field['is_required'] ? ' <span style="color:#e74c3c;">*</span>' : '';
+                    $requiredAttr = $field['is_required'] ? ' required' : '';
+                    $fieldInputName = 'custom_fields[' . (int)$field['id'] . ']';
+                    $fieldInputId = 'custom_' . (int)$field['id'];
+                ?>
+                <div class="form-group">
+                    <label for="<?php echo $fieldInputId; ?>"><?php echo htmlspecialchars($field['label']); ?><?php echo $requiredMark; ?></label>
+                    <?php if ($field['field_type'] === 'textarea'): ?>
+                        <textarea id="<?php echo $fieldInputId; ?>" name="<?php echo $fieldInputName; ?>"<?php echo $requiredAttr; ?>><?php echo htmlspecialchars($fvalue); ?></textarea>
+                    <?php elseif ($field['field_type'] === 'select'): ?>
+                        <select id="<?php echo $fieldInputId; ?>" name="<?php echo $fieldInputName; ?>"<?php echo $requiredAttr; ?>>
+                            <option value="">-- Select --</option>
+                            <?php if (is_array($fieldOptions)): foreach ($fieldOptions as $opt): ?>
+                                <option value="<?php echo htmlspecialchars($opt); ?>" <?php echo ((string)$fvalue === (string)$opt) ? 'selected' : ''; ?>><?php echo htmlspecialchars($opt); ?></option>
+                            <?php endforeach; endif; ?>
+                        </select>
+                    <?php else: ?>
+                        <?php $inputType = in_array($field['field_type'], ['number', 'date', 'email'], true) ? $field['field_type'] : 'text'; ?>
+                        <input type="<?php echo $inputType; ?>" id="<?php echo $fieldInputId; ?>" name="<?php echo $fieldInputName; ?>" value="<?php echo htmlspecialchars($fvalue); ?>"<?php echo $requiredAttr; ?>>
+                    <?php endif; ?>
+                </div>
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
 
             <div class="btn-group">
                 <button type="submit" class="btn">Create Ticket</button>
@@ -575,6 +625,9 @@
                 });
             });
             
+            // Subject field: dropdown (select) or free text based on settings
+            applySubjectField(document.getElementById('category').value, true);
+            
             // Initialize TinyMCE for description (using external loader with CDN → local fallback)
             ensureTinyMCE(function() {
                 if (!window.tinymce) return;
@@ -590,6 +643,63 @@
                 });
             });
         });
+
+        var formSettings = <?php echo json_encode($formSettings); ?>;
+        var subjectMap = <?php
+            $subjectMap = [];
+            foreach ($helpTopics as $topic) {
+                $subjects = json_decode($topic['subjects'] ?? '', true);
+                $subjectMap[$topic['id']] = is_array($subjects) ? $subjects : [];
+            }
+            echo json_encode($subjectMap);
+        ?>;
+
+        function applySubjectField(categoryId, preserveValue) {
+            var textInput = document.getElementById('title');
+            var select = document.getElementById('title-select');
+            var hint = document.getElementById('subject-hint');
+            if (!textInput || !select) return;
+
+            var useSelectType = (formSettings.subject_type || 'text') === 'select';
+            var subjects = categoryId && subjectMap[categoryId] ? subjectMap[categoryId] : [];
+            var useSelect = useSelectType && subjects.length > 0;
+
+            if (useSelect) {
+                var current = preserveValue ? (select.value || textInput.value) : '';
+                select.innerHTML = '';
+                var ph = document.createElement('option');
+                ph.value = '';
+                ph.textContent = '-- Select Subject --';
+                select.appendChild(ph);
+                subjects.forEach(function(s) {
+                    var opt = document.createElement('option');
+                    opt.value = s;
+                    opt.textContent = s;
+                    if (current && current === s) opt.selected = true;
+                    select.appendChild(opt);
+                });
+                select.name = 'title';
+                select.required = true;
+                select.style.display = 'block';
+                textInput.name = '';
+                textInput.required = false;
+                textInput.style.display = 'none';
+                hint.textContent = '';
+            } else {
+                select.name = '';
+                select.required = false;
+                select.style.display = 'none';
+                select.innerHTML = '';
+                textInput.name = 'title';
+                textInput.required = true;
+                textInput.style.display = 'block';
+                if (useSelectType) {
+                    hint.textContent = categoryId ? 'This help topic has no predefined subjects yet — please type the subject.' : 'Please select a help topic to see predefined subjects.';
+                } else {
+                    hint.textContent = '';
+                }
+            }
+        }
     </script>
 </body>
 

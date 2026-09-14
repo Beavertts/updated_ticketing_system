@@ -20,9 +20,9 @@ class User
     public function create($data)
     {
         $query = "INSERT INTO " . $this->table . "
-                  (firstname, lastname, email, password, role, student_id, phone, ext, vodafone, created_at)
+                  (firstname, lastname, email, password, role, student_id, phone, ext, vodafone, guest_origin, created_at)
                   VALUES
-                  (:firstname, :lastname, :email, :password, :role, :student_id, :phone, :ext, :vodafone, NOW())";
+                  (:firstname, :lastname, :email, :password, :role, :student_id, :phone, :ext, :vodafone, :guest_origin, NOW())";
 
         $stmt = $this->db->prepare($query);
 
@@ -39,6 +39,7 @@ class User
         $phone = $data['phone'] ?? null;
         $ext = $data['ext'] ?? null;
         $vodafone = $data['vodafone'] ?? null;
+        $guest_origin = isset($data['guest_origin']) ? (int)$data['guest_origin'] : 0;
 
         // Bind values
         $stmt->bindParam(':firstname', $firstname);
@@ -50,6 +51,7 @@ class User
         $stmt->bindParam(':phone', $phone);
         $stmt->bindParam(':ext', $ext);
         $stmt->bindParam(':vodafone', $vodafone);
+        $stmt->bindParam(':guest_origin', $guest_origin);
 
         if ($stmt->execute()) {
             return $this->db->lastInsertId();
@@ -90,8 +92,12 @@ class User
         $token = bin2hex(random_bytes(32));
         $expiresAt = date('Y-m-d H:i:s', time() + ((int) $expiresInHours * 3600));
 
+        // Keep other unexpired tokens valid. Each token is independently
+        // one-time and expires naturally, so an older email is not broken by
+        // requesting a newer reset link.
         $delete = $this->db->prepare(
-            "DELETE FROM password_reset_tokens WHERE user_id = :user_id AND used_at IS NULL"
+            "DELETE FROM password_reset_tokens
+             WHERE user_id = :user_id AND (used_at IS NOT NULL OR expires_at <= NOW())"
         );
         $delete->execute(['user_id' => $userId]);
 
@@ -169,6 +175,16 @@ class User
             $fields[] = "reset_token_expires = :reset_token_expires";
             $params[':reset_token_expires'] = $data['reset_token_expires'];
         }
+
+        if (isset($data['guest_origin'])) {
+            $fields[] = "guest_origin = :guest_origin";
+            $params[':guest_origin'] = (int)$data['guest_origin'];
+        }
+
+        if (isset($data['guest_converted_at'])) {
+            $fields[] = "guest_converted_at = :guest_converted_at";
+            $params[':guest_converted_at'] = $data['guest_converted_at'];
+        }
         
         // If no fields to update, return false
         if (empty($fields)) {
@@ -225,6 +241,46 @@ class User
         return $stmt->fetchAll();
     }
 
+    public function countByRole($role)
+    {
+        $query = "SELECT COUNT(*) FROM " . $this->table . " WHERE role = :role";
+
+        $stmt = $this->db->prepare($query);
+        $stmt->bindParam(':role', $role);
+        $stmt->execute();
+
+        return (int)$stmt->fetchColumn();
+    }
+
+    public function countRegisteredUsers()
+    {
+        $query = "SELECT COUNT(*) FROM " . $this->table . "
+                  WHERE role = :role
+                    AND (guest_origin = 0 OR guest_converted_at IS NOT NULL)";
+
+        $role = ROLE_USER;
+        $stmt = $this->db->prepare($query);
+        $stmt->bindParam(':role', $role);
+        $stmt->execute();
+
+        return (int)$stmt->fetchColumn();
+    }
+
+    public function countGuestUsers()
+    {
+        $query = "SELECT COUNT(*) FROM " . $this->table . "
+                  WHERE role = :role
+                    AND guest_origin = 1
+                    AND guest_converted_at IS NULL";
+
+        $role = ROLE_USER;
+        $stmt = $this->db->prepare($query);
+        $stmt->bindParam(':role', $role);
+        $stmt->execute();
+
+        return (int)$stmt->fetchColumn();
+    }
+
     /**
      * Check if email exists
      */
@@ -271,5 +327,25 @@ class User
         $stmt->execute();
 
         return $stmt->fetchAll();
+    }
+
+    public static function hasGuestNameMarker($user)
+    {
+        return strpos($user['firstname'] ?? '', '(Guest)') !== false
+            || strpos($user['lastname'] ?? '', '(Guest)') !== false;
+    }
+
+    public static function cleanGuestName(&$user)
+    {
+        $changed = false;
+
+        foreach (['firstname', 'lastname'] as $field) {
+            if (isset($user[$field]) && strpos($user[$field], '(Guest)') !== false) {
+                $user[$field] = trim(preg_replace('/\s*\(Guest\)/', '', $user[$field]));
+                $changed = true;
+            }
+        }
+
+        return $changed;
     }
 }

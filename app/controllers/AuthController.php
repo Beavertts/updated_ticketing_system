@@ -33,6 +33,17 @@ class AuthController
 
             if ($user && password_verify($password, $user['password'])) {
                 // Login successful
+                $updateData = [];
+                if (User::hasGuestNameMarker($user) && User::cleanGuestName($user)) {
+                    $updateData['firstname'] = $user['firstname'];
+                    $updateData['lastname'] = $user['lastname'];
+                }
+                if (!empty($user['guest_origin']) && empty($user['guest_converted_at'])) {
+                    $updateData['guest_converted_at'] = date('Y-m-d H:i:s');
+                }
+                if (!empty($updateData)) {
+                    $userModel->update($user['id'], $updateData);
+                }
                 $_SESSION['user_id'] = $user['id'];
                 $_SESSION['user_email'] = $user['email'];
                 $_SESSION['user_role'] = $user['role'];
@@ -388,15 +399,29 @@ class AuthController
             // Update user password
             $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
             $userModel = new User();
-            $userModel->update($resetToken['user_id'], ['password' => $hashedPassword]);
+            $user = $userModel->findById($resetToken['user_id']);
+            $updateData = ['password' => $hashedPassword];
+            if ($user && User::hasGuestNameMarker($user) && User::cleanGuestName($user)) {
+                $updateData['firstname'] = $user['firstname'];
+                $updateData['lastname'] = $user['lastname'];
+            }
+            if ($user && !empty($user['guest_origin']) && empty($user['guest_converted_at'])) {
+                $updateData['guest_converted_at'] = date('Y-m-d H:i:s');
+            }
+            $userModel->update($resetToken['user_id'], $updateData);
 
             // Mark token as used
-            $updateQuery = "UPDATE password_reset_tokens 
-                           SET used_at = NOW() 
-                           WHERE token = :token";
+            $updateQuery = "UPDATE password_reset_tokens
+                           SET used_at = NOW()
+                           WHERE token = :token AND used_at IS NULL AND expires_at > NOW()";
             $updateStmt = $db->prepare($updateQuery);
             $updateStmt->bindParam(':token', $token);
             $updateStmt->execute();
+
+            if ($updateStmt->rowCount() !== 1) {
+                echo json_encode(['success' => false, 'message' => 'This reset link has already been used or expired']);
+                exit;
+            }
 
             // Log activity
             $activityLog = new ActivityLog();

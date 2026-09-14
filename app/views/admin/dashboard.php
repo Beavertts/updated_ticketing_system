@@ -801,7 +801,8 @@
             font-weight: 500;
         }
 
-        .period-selector select {
+        .period-selector select,
+        .period-selector input[type="date"] {
             padding: 8px 12px;
             border: 1px solid #ddd;
             border-radius: 5px;
@@ -1218,7 +1219,8 @@
                 flex-direction: column;
             }
 
-            .period-selector select {
+            .period-selector select,
+            .period-selector input[type="date"] {
                 width: 100%;
             }
 
@@ -1444,7 +1446,8 @@
                 font-size: 12px;
             }
 
-            .period-selector select {
+            .period-selector select,
+            .period-selector input[type="date"] {
                 width: 100%;
                 font-size: 12px;
             }
@@ -1607,6 +1610,8 @@
         }
     </style>
     <link rel="stylesheet" href="<?php echo APP_URL; ?>css/style.css">
+
+<script src="<?php echo APP_URL; ?>js/loading-indicator.js"></script>
 </head>
 
 <body>
@@ -1907,7 +1912,7 @@
                                 </thead>
                                 <tbody>
                                     <?php foreach ($myAssignedTickets as $ticket): ?>
-                                        <tr class="ticket-row" onclick="window.location.href='<?php echo APP_URL; ?>admin/tickets'">
+                                        <tr class="ticket-row" onclick="window.location.href='<?php echo APP_URL; ?>admin/tickets?open_ticket=<?php echo $ticket['id']; ?>'">
                                             <td><input type="checkbox" onclick="event.stopPropagation()"></td>
                                             <td>
                                                 <div class="ticket-number">
@@ -1988,7 +1993,7 @@
                                         $assignedName = ($ticket['assigned_agent_firstname'] ?? '') . ' ' . ($ticket['assigned_agent_lastname'] ?? '');
                                         $assignedName = trim($assignedName) ?: 'Unassigned';
                                     ?>
-                                        <tr class="ticket-row" onclick="window.location.href='<?php echo APP_URL; ?>admin/tickets'">
+                                        <tr class="ticket-row" onclick="window.location.href='<?php echo APP_URL; ?>admin/tickets?open_ticket=<?php echo $ticket['id']; ?>'">
                                             <td><input type="checkbox" onclick="event.stopPropagation()"></td>
                                             <td>
                                                 <div class="ticket-number">
@@ -2045,23 +2050,16 @@
                             </div>
                             <div class="analytics-controls">
                                 <div class="period-selector">
-                                    <label>Report timeframe:</label>
-                                    <select id="timeframeSelect" onchange="updateChart()">
-                                        <option value="week">Last week</option>
-                                        <option value="month" selected>Last month</option>
-                                        <option value="quarter">Last quarter</option>
-                                        <option value="year">Last year</option>
-                                    </select>
+                                    <label>Start date:</label>
+                                    <input type="date" id="startDate" name="start_date" value="<?php echo htmlspecialchars($defaultStartDate); ?>">
                                 </div>
                                 <div class="period-selector">
-                                    <label>period:</label>
-                                    <select id="periodSelect" onchange="updateChart()">
-                                        <option value="today" selected>Up to today</option>
-                                        <option value="yesterday">Up to yesterday</option>
-                                        <option value="last7">Last 7 days</option>
-                                        <option value="last30">Last 30 days</option>
-                                    </select>
+                                    <label>End date:</label>
+                                    <input type="date" id="endDate" name="end_date" value="<?php echo htmlspecialchars($defaultEndDate); ?>">
                                 </div>
+                                <button class="btn-refresh" onclick="applyDateRange()">
+                                    📅 Apply Range
+                                </button>
                                 <button class="btn-refresh" onclick="refreshChart()">
                                     🔄 Refresh
                                 </button>
@@ -2091,11 +2089,7 @@
 
                         <p style="color: #666; font-size: 13px; margin-bottom: 20px;">
                             <strong>Range:</strong> 
-                            <span id="statsRange"><?php 
-                                $now = new DateTime();
-                                $start = new DateTime('first day of September this year');
-                                echo $start->format('F d, Y') . ' - ' . $now->format('F d, Y') . ' (America/New_York)';
-                            ?></span>
+                            <span id="statsRange"><?php echo htmlspecialchars($statsRangeLabel); ?></span>
                         </p>
 
                         <!-- Stat Tabs -->
@@ -2143,10 +2137,10 @@
                                     <td><strong><?php echo htmlspecialchars($dept['name']); ?></strong></td>
                                     <td class="stat-number"><?php echo $dept['opened']; ?></td>
                                     <td class="stat-number"><?php echo $dept['assigned']; ?></td>
-                                    <td class="stat-number">
-                                        <?php 
-                                        // Show awaiting response count (overdue without reply)
-                                        echo $metrics ? $metrics['awaiting_count'] : 0; 
+                                                                        <td class="stat-number">
+                                        <?php
+                                        // Overdue = tickets open/pending with no staff reply yet that exceeded SLA
+                                        echo $overdueByDepartment[$dept['name']] ?? 0;
                                         ?>
                                     </td>
                                     <td class="stat-number"><?php echo $dept['closed']; ?></td>
@@ -2180,20 +2174,7 @@
                                         <td><strong><?php echo htmlspecialchars($topic['name']); ?></strong></td>
                                         <td class="stat-number"><?php echo $topic['opened']; ?></td>
                                         <td class="stat-number"><?php echo $topic['assigned']; ?></td>
-                                        <td class="stat-number">
-                                            <?php 
-                                            // Find awaiting count for this topic
-                                            $awaitingCount = 0;
-                                            foreach ($topicAwaitingCounts as $count) {
-                                                $topicName = $count['topic_name'] ?: CATEGORY_UNCATEGORIZED;
-                                                if ($topicName === $topic['name']) {
-                                                    $awaitingCount = $count['awaiting_count'];
-                                                    break;
-                                                }
-                                            }
-                                            echo $awaitingCount;
-                                            ?>
-                                        </td>
+                                        <td class="stat-number"><?php echo $overdueByTopic[$topic['name']] ?? 0; ?></td>
                                         <td class="stat-number"><?php echo $topic['closed']; ?></td>
                                         <td class="stat-number"><?php echo $topic['reopened']; ?></td>
                                         <td class="stat-number"><?php echo $topic['deleted']; ?></td>
@@ -2242,19 +2223,7 @@
                                         <td><strong><?php echo htmlspecialchars($agent['name']); ?></strong></td>
                                         <td class="stat-number"><?php echo $agent['opened']; ?></td>
                                         <td class="stat-number"><?php echo $agent['assigned']; ?></td>
-                                        <td class="stat-number">
-                                            <?php 
-                                            // Find awaiting count for this agent
-                                            $awaitingCount = 0;
-                                            foreach ($agentAwaitingCounts as $count) {
-                                                if ($count['agent_name'] === $agent['name']) {
-                                                    $awaitingCount = $count['awaiting_count'];
-                                                    break;
-                                                }
-                                            }
-                                            echo $awaitingCount;
-                                            ?>
-                                        </td>
+                                        <td class="stat-number"><?php echo $overdueByAgent[$agent['name']] ?? 0; ?></td>
                                         <td class="stat-number"><?php echo $agent['closed']; ?></td>
                                         <td class="stat-number"><?php echo $agent['reopened']; ?></td>
                                         <td class="stat-number"><?php echo $agent['deleted']; ?></td>
@@ -2411,15 +2380,27 @@
             });
         }
 
-        function updateChart() {
-            if (ticketActivityChart) {
-                ticketActivityChart.destroy();
-                initializeChart();
+        function applyDateRange() {
+            const start = document.getElementById('startDate').value;
+            const end = document.getElementById('endDate').value;
+
+            if (!start || !end) {
+                alert('Please select both start and end dates.');
+                return;
             }
+            if (end < start) {
+                alert('End date cannot be before the start date.');
+                return;
+            }
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('start_date', start);
+            url.searchParams.set('end_date', end);
+            if (window.LoadingIndicator) LoadingIndicator.showOverlay('Loading dashboard...');
+            window.location.href = url.toString();
         }
 
         function refreshChart() {
-            // In a real app, this would fetch new data from server
             location.reload();
         }
 
@@ -2474,7 +2455,7 @@
                     // Navigate to ticket if it has a related_ticket_id
                     const ticketId = event.currentTarget.dataset.ticketId;
                     if (ticketId) {
-                        window.location.href = '<?php echo APP_URL; ?>admin/tickets';
+                        window.location.href = '<?php echo APP_URL; ?>admin/tickets?open_ticket=' + ticketId;
                     }
                     
                     // Refresh badge

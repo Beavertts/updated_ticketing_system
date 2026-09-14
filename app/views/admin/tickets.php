@@ -680,6 +680,8 @@
         }
     </style>
     <link rel="stylesheet" href="<?php echo APP_URL; ?>css/style.css">
+
+<script src="<?php echo APP_URL; ?>js/loading-indicator.js"></script>
 </head>
 
 <body>
@@ -2069,6 +2071,23 @@
                     html += '</div>';
                 }
                 
+                // Show custom form fields
+                if (ticket.custom_fields) {
+                    let customObj = null;
+                    try { customObj = JSON.parse(ticket.custom_fields); } catch (e) {}
+                    if (customObj && Object.keys(customObj).length > 0) {
+                        html += '<div style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 5px; border: 1px solid #e9ecef;">';
+                        html += '<div style="font-weight: 600; color: #555; margin-bottom: 10px; font-size: 14px;">🏷️ Additional Information</div>';
+                        Object.keys(customObj).forEach(function(label) {
+                            html += '<div style="margin-bottom: 8px;">';
+                            html += '<div style="font-size: 12px; color: #888; font-weight: 600;">' + escapeHtml(label) + '</div>';
+                            html += '<div style="color: #333; word-break: break-word;">' + escapeHtml(customObj[label]) + '</div>';
+                            html += '</div>';
+                        });
+                        html += '</div>';
+                    }
+                }
+                
                 html += '</div>';
             }
             
@@ -2399,10 +2418,14 @@
                 method: 'POST',
                 body: formData
             })
-            .then(response => response.text())
+            .then(response => response.json())
             .then(data => {
-                alert('Ticket reopened successfully!');
-                location.reload();
+                if (data.success) {
+                    alert('Ticket reopened successfully!');
+                    location.reload();
+                } else {
+                    alert('Error: ' + (data.message || 'Failed to reopen ticket'));
+                }
             })
             .catch(error => {
                 console.error('Error reopening ticket:', error);
@@ -4509,6 +4532,20 @@
     <script>
         // Make CSRF token available to JavaScript
         window.csrfToken = '<?php echo CSRFHelper::generateToken(); ?>';
+    </script>
+    <script>
+        // Auto-open a specific ticket when arriving with ?open_ticket=<id>
+        (function () {
+            var params = new URLSearchParams(window.location.search);
+            var ticketId = params.get('open_ticket');
+            if (ticketId) {
+                document.addEventListener('DOMContentLoaded', function () {
+                    if (typeof openTicketModalById === 'function') {
+                        openTicketModalById(ticketId);
+                    }
+                });
+            }
+        })();
     </script>
 </body>
 

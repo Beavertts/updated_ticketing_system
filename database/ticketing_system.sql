@@ -505,6 +505,7 @@ INSERT INTO `permissions` (`id`, `name`, `display_name`, `description`, `module`
 
 CREATE TABLE `priority_escalation_rules` (
   `id` int(10) UNSIGNED NOT NULL,
+  `rule_name` varchar(255) NOT NULL DEFAULT '',
   `rule_type` enum('help_topic','subject_pattern') NOT NULL,
   `help_topic_id` int(10) UNSIGNED DEFAULT NULL,
   `keyword` varchar(255) DEFAULT NULL,

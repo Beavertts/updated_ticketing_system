@@ -861,6 +861,8 @@
         }
     </style>
     <link rel="stylesheet" href="<?php echo APP_URL; ?>css/style.css">
+
+<script src="<?php echo APP_URL; ?>js/loading-indicator.js"></script>
 </head>
 <body>
     <div class="container">
@@ -987,6 +989,20 @@
                                             <span class="attachment-name"><?php echo htmlspecialchars($attachment['original_filename']); ?></span>
                                             <span class="attachment-size">(<?php echo Attachment::formatFileSize($attachment['file_size']); ?>)</span>
                                         </a>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
+
+                            <?php
+                            $ticketCustomFields = json_decode($ticket['custom_fields'] ?? '', true);
+                            if (is_array($ticketCustomFields) && !empty($ticketCustomFields)): ?>
+                                <div style="margin-top: 15px; background: #f5f5f5; padding: 10px; border-radius: 4px;">
+                                    <div style="font-weight: 600; margin-bottom: 8px;">Additional Information</div>
+                                    <?php foreach ($ticketCustomFields as $label => $value): ?>
+                                        <div style="margin-bottom: 6px;">
+                                            <span style="font-weight: 600; color: #555;"><?php echo htmlspecialchars($label); ?>:</span>
+                                            <span><?php echo htmlspecialchars($value); ?></span>
+                                        </div>
                                     <?php endforeach; ?>
                                 </div>
                             <?php endif; ?>

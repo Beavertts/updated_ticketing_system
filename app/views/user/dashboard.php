@@ -23,6 +23,8 @@ $userName = trim(($user['firstname'] ?? '') . ' ' . ($user['lastname'] ?? ''));
         .empty-state { background: var(--ui-surface); border: 1px dashed var(--ui-line); border-radius: var(--ui-radius); padding: 42px 20px; text-align: center; color: var(--ui-muted); }
         @media (max-width: 640px) { .dashboard-header, .ticket-item { display: block; } .dashboard-actions { margin-top: 18px; } .ticket-item .btn { margin-top: 16px; } }
     </style>
+
+<script src="<?php echo APP_URL; ?>js/loading-indicator.js"></script>
 </head>
 <body>
     <nav class="navbar">

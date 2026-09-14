@@ -819,6 +819,8 @@
         }
     </style>
     <link rel="stylesheet" href="<?php echo APP_URL; ?>css/style.css">
+
+<script src="<?php echo APP_URL; ?>js/loading-indicator.js"></script>
 </head>
 
 <body>
@@ -988,6 +990,20 @@
             require_once '../app/helpers/HtmlHelper.php';
             echo HtmlHelper::display($ticket['description']); 
             ?>
+
+            <?php
+            $ticketCustomFields = json_decode($ticket['custom_fields'] ?? '', true);
+            if (is_array($ticketCustomFields) && !empty($ticketCustomFields)): ?>
+                <div style="margin-top: 25px; padding: 18px; background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 8px;">
+                    <h4 style="color: #333; margin-bottom: 12px;">Additional Information</h4>
+                    <?php foreach ($ticketCustomFields as $label => $value): ?>
+                        <div style="margin-bottom: 10px; word-break: break-word;">
+                            <div style="font-size: 12px; color: #888; font-weight: 600; text-transform: uppercase;"><?php echo htmlspecialchars($label); ?></div>
+                            <div style="color: #333;"><?php echo htmlspecialchars($value); ?></div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
             
             <?php if (!empty($ticketAttachments)): ?>
                 <div class="attachments-section">
@@ -1047,12 +1063,13 @@
         <?php if ($ticket['status'] !== STATUS_CLOSED): ?>
             <div class="add-reply-section">
                 <h3 style="margin-bottom: 20px;">Add Reply</h3>
-                <form method="POST" action="<?php echo APP_URL; ?>add-reply" enctype="multipart/form-data">
+                <form method="POST" action="<?php echo APP_URL; ?>add-reply" enctype="multipart/form-data" id="reply-form">
                     <input type="hidden" name="ticket_id" value="<?php echo htmlspecialchars($ticket['id']); ?>">
 
                     <div class="form-group">
                         <label for="message">Your Reply</label>
-                        <textarea id="message" name="message" required></textarea>
+                        <textarea id="message" name="message"></textarea>
+                        <span id="message-error" style="color: #dc3545; display: none;">Please enter your reply.</span>
                     </div>
 
                     <div class="form-group">
@@ -1252,6 +1269,28 @@
                     statusbar: false
                 });
             });
+
+            // Validate reply message before submit. With TinyMCE active the original
+            // textarea is hidden and stays empty, so native "required" would block the
+            // form. Validate from the editor content instead.
+            var replyForm = document.querySelector('#reply-form');
+            if (replyForm) {
+                replyForm.addEventListener('submit', function(e) {
+                    var editor = window.tinymce ? tinymce.get('message') : null;
+                    var message = '';
+                    if (editor) {
+                        editor.save();
+                        message = editor.getContent();
+                    } else {
+                        message = document.getElementById('message').value;
+                    }
+                    if (!message.trim() || message === '<p></p>' || message === '<p><br></p>' || message === '<p><br data-mce-bogus="1"></p>') {
+                        e.preventDefault();
+                        var errorEl = document.getElementById('message-error');
+                        if (errorEl) errorEl.style.display = 'inline';
+                    }
+                });
+            }
         });
     </script>
 </body>

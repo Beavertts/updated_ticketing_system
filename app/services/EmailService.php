@@ -465,8 +465,13 @@ class EmailService
     
     private function getTicketCreationEmailTemplate($ticket, $userName, $passwordSetupLink = null)
     {
-        $priority = ucfirst($ticket['priority']);
-        $priorityColor = $this->getPriorityColor($ticket['priority']);
+        $ticketNumber = htmlspecialchars((string) ($ticket['ticket_number'] ?? ''), ENT_QUOTES, 'UTF-8');
+        $safeUserName = htmlspecialchars((string) $userName, ENT_QUOTES, 'UTF-8');
+        $title = htmlspecialchars((string) ($ticket['title'] ?? ''), ENT_QUOTES, 'UTF-8');
+        $status = htmlspecialchars(ucfirst(str_replace('_', ' ', (string) ($ticket['status'] ?? 'open'))), ENT_QUOTES, 'UTF-8');
+        $priorityName = (string) ($ticket['priority'] ?? 'medium');
+        $priority = htmlspecialchars(ucfirst($priorityName), ENT_QUOTES, 'UTF-8');
+        $priorityColor = htmlspecialchars($this->getPriorityColor($priorityName), ENT_QUOTES, 'UTF-8');
         $accountSetupSection = $passwordSetupLink ? "
                     <div class='account-box'>
                         <h3>Create your helpdesk account</h3>
@@ -490,9 +495,9 @@ class EmailService
                 .priority-badge { display: inline-block; padding: 5px 15px; border-radius: 20px; color: white; font-weight: bold; background: {$priorityColor}; }
                 .highlight { background: #fff3cd; padding: 15px; border-left: 4px solid #ffc107; margin: 20px 0; }
                 .button { display: inline-block; padding: 12px 30px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; margin-top: 20px; }
-                .account-box { background: #e8f5f3; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #0f766e; }
+                .account-box { background: #e8f5f3; padding: 20px; margin: 20px 0; border-left: 4px solid #0f766e; }
                 .account-box h3 { color: #115e59; margin: 0 0 8px; }
-                .account-button { display: inline-block; padding: 12px 24px; background: #0f766e; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; }
+                .account-button { display: inline-block; padding: 12px 24px; background: #0f766e; color: white; text-decoration: none; font-weight: bold; }
                 .expiry-note { color: #64748b; font-size: 12px; margin: 12px 0 0; }
             </style>
         </head>
@@ -502,18 +507,18 @@ class EmailService
                     <h2>✅ Ticket Created Successfully</h2>
                 </div>
                 <div class='content'>
-                    <p>Hello <strong>{$userName}</strong>,</p>
+                    <p>Hello <strong>{$safeUserName}</strong>,</p>
                     <p>Your support ticket has been created successfully. Our team will respond as soon as possible.</p>
                     
                     <div class='ticket-info'>
-                        <h3>Ticket #{$ticket['ticket_number']}</h3>
-                        <p><strong>Subject:</strong> {$ticket['title']}</p>
+                        <h3>Ticket #{$ticketNumber}</h3>
+                        <p><strong>Subject:</strong> {$title}</p>
                         <p><strong>Priority:</strong> <span class='priority-badge'>{$priority}</span></p>
-                        <p><strong>Status:</strong> " . ucfirst($ticket['status']) . "</p>
+                        <p><strong>Status:</strong> {$status}</p>
                     </div>
                     
                     <div class='highlight'>
-                        <strong>📌 Keep this ticket number for your reference:</strong> #{$ticket['ticket_number']}
+                        <strong>📌 Keep this ticket number for your reference:</strong> #{$ticketNumber}
                     </div>
 
                     {$accountSetupSection}
@@ -625,7 +630,7 @@ class EmailService
                 $label = trim(strip_tags($match[2]));
                 $url = html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-                return $label . ' (' . $url . ')';
+                return $label . ":\n" . $url;
             },
             $html
         );

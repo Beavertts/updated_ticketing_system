@@ -217,11 +217,13 @@ class Department
     }
 
     /**
-     * Get all help topics
+     * Get all help topics (subject options exposed per group)
      */
-    public function getAllHelpTopics()
+    public function getAllHelpTopics($group = 'user')
     {
-        $query = "SELECT id, name, description FROM help_topics ORDER BY name";
+        $col = HelpTopic::subjectsColumn($group);
+        $colExpr = ($col === 'subjects') ? 'subjects' : "$col AS subjects";
+        $query = "SELECT id, name, description, $colExpr FROM help_topics ORDER BY name";
         $stmt = $this->db->prepare($query);
         $stmt->execute();
         return $stmt->fetchAll();
@@ -230,14 +232,16 @@ class Department
     /**
      * Get help topics for multiple departments (for Department Managers)
      */
-    public function getHelpTopicsForDepartments($departmentIds)
+    public function getHelpTopicsForDepartments($departmentIds, $group = 'user')
     {
         if (empty($departmentIds)) {
             return [];
         }
         
+        $col = HelpTopic::subjectsColumn($group);
+        $colExpr = ($col === 'subjects') ? 'ht.subjects' : "ht.$col AS subjects";
         $placeholders = implode(',', array_fill(0, count($departmentIds), '?'));
-        $query = "SELECT DISTINCT ht.id, ht.name, ht.description
+        $query = "SELECT DISTINCT ht.id, ht.name, ht.description, $colExpr
                   FROM help_topics ht
                   INNER JOIN department_help_topics dht ON ht.id = dht.help_topic_id
                   WHERE dht.department_id IN ($placeholders)

@@ -14,7 +14,11 @@
         .forgot-container .btn { width: 100%; }
         .forgot-links { margin-top: 18px; text-align: center; }
         .forgot-links a { font-weight: 600; text-decoration: none; }
+
+        body { display: flex; justify-content: center; align-items: center; height: 100vh; background: var(--ui-background); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     </style>
+
+<script src="<?php echo APP_URL; ?>js/loading-indicator.js"></script>
 </head>
 <body>
     <main class="forgot-container">

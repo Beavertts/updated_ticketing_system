@@ -28,17 +28,23 @@ class TicketController
         // Fetch help topics for the category dropdown
         $departmentModel = new Department();
         
+        // Which form group? Admins/managers use the "admin" form; everyone else uses "user".
+        $formGroup = (Auth::isAdmin() || Auth::isSuperAdmin() || Auth::isDepartmentManager()) ? 'admin' : 'user';
+        
         // Department Managers can only see topics from their departments
         if (Auth::isDepartmentManager() && !Auth::isSuperAdmin()) {
             $userId = Auth::userId();
             $departmentAgentModel = new DepartmentAgent();
             $userDepartmentIds = $departmentAgentModel->getUserDepartmentIds($userId);
-            $helpTopics = $departmentModel->getHelpTopicsForDepartments($userDepartmentIds);
+            $helpTopics = $departmentModel->getHelpTopicsForDepartments($userDepartmentIds, $formGroup);
         } else {
             // Super Admins and regular users see all topics
-            $helpTopics = $departmentModel->getAllHelpTopics();
+            $helpTopics = $departmentModel->getAllHelpTopics($formGroup);
         }
-        
+
+        $formSettings = (new TicketFormSettings())->get($formGroup);
+        $formFields = (new TicketFormField())->getActive($formGroup);
+
         include '../app/views/tickets/create.php';
     }
 
@@ -71,6 +77,26 @@ class TicketController
                 $autoAssigned = $priorityInfo['auto_assigned'];
             }
 
+            // Check for trending issues (don't exclude current user yet since ticket not created)
+            $trendingModel = new TrendingIssue();
+            $trendCheck = $trendingModel->checkForEscalation($title, $category, null);
+
+            $escalatedByTrend = false;
+            $trendReason = null;
+
+            // If trending escalation suggests a higher priority, use it
+            if ($trendCheck['should_escalate']) {
+                $trendPriority = $trendCheck['priority'];
+                $currentPriorityLevel = ['low' => 1, 'medium' => 2, 'high' => 3, 'urgent' => 4][$priority] ?? 2;
+                $trendPriorityLevel = ['low' => 1, 'medium' => 2, 'high' => 3, 'urgent' => 4][$trendPriority] ?? 2;
+
+                if ($trendPriorityLevel > $currentPriorityLevel) {
+                    $priority = $trendPriority;
+                    $escalatedByTrend = true;
+                    $trendReason = $trendCheck['reason'];
+                }
+            }
+
             // Validation
             $errors = [];
 
@@ -82,6 +108,21 @@ class TicketController
             }
             if (empty($category)) {
                 $errors[] = 'Help Topic is required';
+            }
+
+            // Validate custom form fields
+            $formGroup = (Auth::isAdmin() || Auth::isSuperAdmin() || Auth::isDepartmentManager()) ? 'admin' : 'user';
+            $customFields = [];
+            $formFields = (new TicketFormField())->getActive($formGroup);
+            if (!empty($formFields)) {
+                foreach ($formFields as $field) {
+                    $value = trim((string)($_POST['custom_fields'][$field['id']] ?? ''));
+                    if ($value !== '') {
+                        $customFields[$field['label']] = $value;
+                    } elseif ($field['is_required']) {
+                        $errors[] = 'Please fill in "' . $field['label'] . '"';
+                    }
+                }
             }
 
             // Validate attachments if provided
@@ -149,17 +190,57 @@ class TicketController
                     'user_id' => $userId,
                     'title' => $title,
                     'description' => $description,
+                    'custom_fields' => empty($customFields) ? null : json_encode($customFields),
                     'status' => STATUS_OPEN,
                     'priority' => $priority,
                     'category' => $categoryName,
                     'department_id' => $department_id,
                     'sla_id' => $sla_id,
                     'matched_keywords' => $autoAssigned ? implode(', ', $matchedKeywords) : null,
-                    'auto_priority' => $autoAssigned ? 1 : 0
+                    'auto_priority' => $autoAssigned ? 1 : 0,
+                    'escalated_by_trend' => $escalatedByTrend ? 1 : 0,
+                    'trend_reason' => $trendReason
                 ];
 
                 $result = $ticketModel->create($data);
                 if ($result) {
+                    // Record occurrence for trending analysis
+                    $trendingModel->recordOccurrence($result['id'], $userId, $title, $category);
+
+                    // Re-check trending AFTER recording this occurrence to see if threshold is NOW met.
+                    // The current user is NOT excluded here so this ticket counts toward the threshold
+                    // and all matching tickets (existing + this one) can be escalated.
+                    $trendCheck = $trendingModel->checkForEscalation($title, $category, null);
+
+                    // If this ticket triggered the trending threshold, escalate related tickets
+                    if ($trendCheck['should_escalate']) {
+                        $helpTopicId = null;
+                        $subjectHash = null;
+
+                        if ($trendCheck['rule_type'] === 'help_topic') {
+                            $helpTopicId = $trendCheck['help_topic_id'];
+                        } elseif ($trendCheck['rule_type'] === 'subject_pattern') {
+                            $subjectHash = $trendCheck['subject_hash'];
+                        }
+
+                        $escalatedTicketIds = $trendingModel->escalateExistingTickets(
+                            $helpTopicId,
+                            $subjectHash,
+                            $trendCheck['priority'],
+                            $trendCheck['reason'],
+                            $trendCheck['time_window_hours'] ?? 24
+                        );
+
+                        if (!empty($escalatedTicketIds)) {
+                            $activityLog = new ActivityLog();
+                            $activityLog->create([
+                                'ticket_id' => null,
+                                'user_id' => null, // System action
+                                'action' => 'trending_batch_escalation',
+                                'description' => "Trending threshold reached: " . count($escalatedTicketIds) . " tickets auto-escalated to {$trendCheck['priority']}. Reason: {$trendCheck['reason']}"
+                            ]);
+                        }
+                    }
                     // Handle file attachments
                     if (isset($_FILES['attachments']) && !empty($_FILES['attachments']['name'][0])) {
                         require_once '../app/models/Attachment.php';

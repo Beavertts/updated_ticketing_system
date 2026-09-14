@@ -68,8 +68,8 @@
         }
 
         /* MODAL */
-        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); }
-        .modal-content { background: white; margin: 5% auto; padding: 30px; border-radius: 8px; width: 90%; max-width: 500px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2); }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow-y: auto; background: rgba(0, 0, 0, 0.5); align-items: flex-start; justify-content: center; padding: 20px 0; }
+        .modal-content { background: white; margin: 0 auto; padding: 30px; border-radius: 8px; width: 90%; max-width: 500px; max-height: 85vh; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2); }
         .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .modal-header h3 { margin: 0; color: #333; }
         .close { font-size: 28px; font-weight: bold; color: #aaa; cursor: pointer; }
@@ -78,6 +78,8 @@
         .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #555; }
         .form-group input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; }
         .form-group input:focus { outline: none; border-color: #667eea; }
+        .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; background-color: white; }
+        .form-group select:focus { outline: none; border-color: #667eea; }
 
         /* RESPONSIVE MEDIA QUERIES */
         @media (max-width: 1199px) and (min-width: 768px) {
@@ -168,6 +170,8 @@
         }
     </style>
     <link rel="stylesheet" href="<?php echo APP_URL; ?>css/style.css">
+
+<script src="<?php echo APP_URL; ?>js/loading-indicator.js"></script>
 </head>
 <body>
     <!-- Mobile Menu Toggle -->
@@ -214,6 +218,7 @@
                     <button class="tab" onclick="switchTab('keywords')">Keyword Rules</button>
                     <button class="tab" onclick="switchTab('trending')">📈 Trending Rules</button>
                     <button class="tab" onclick="switchTab('analytics')">📊 Analytics</button>
+                    <button class="tab" onclick="switchTab('form')">🎫 Ticket Form</button>
                 </div>
 
                 <!-- Help Topics Tab -->
@@ -241,7 +246,12 @@
                                         <td><?php echo date('M d, Y', strtotime($topic['created_at'])); ?></td>
                                         <td>
                                             <div class="action-buttons">
-                                                <button class="btn btn-sm btn-primary" onclick="window.location.href='<?php echo APP_URL; ?>admin/edit-help-topic?id=<?php echo $topic['id']; ?>'">Edit</button>
+                                                <?php
+                                                    $rowSubjects = json_decode($topic['subjects'] ?? '', true);
+                                                    $rowSubjects = is_array($rowSubjects) ? $rowSubjects : [];
+                                                ?>
+                                                <button class="btn btn-sm btn-primary" onclick="openSubjectModal(<?php echo $topic['id']; ?>, '<?php echo htmlspecialchars(addslashes($topic['name'])); ?>', <?php echo htmlspecialchars(json_encode($rowSubjects), ENT_QUOTES); ?>)">Subjects</button>
+                                                <button class="btn btn-sm btn-secondary" onclick="window.location.href='<?php echo APP_URL; ?>admin/edit-help-topic?id=<?php echo $topic['id']; ?>'">Edit</button>
                                                 <?php if (Auth::isSuperAdmin()): ?>
                                                 <form method="POST" action="<?php echo APP_URL; ?>admin/delete-help-topic" style="display:inline;">
                                                     <input type="hidden" name="id" value="<?php echo $topic['id']; ?>">
@@ -281,6 +291,13 @@
                                     <?php endif; ?>
                                     
                                     <div class="topic-card-actions">
+                                        <?php
+                                            $cardSubjects = json_decode($topic['subjects'] ?? '', true);
+                                            $cardSubjects = is_array($cardSubjects) ? $cardSubjects : [];
+                                        ?>
+                                        <button class="btn btn-primary" onclick="openSubjectModal(<?php echo $topic['id']; ?>, '<?php echo htmlspecialchars(addslashes($topic['name'])); ?>', <?php echo htmlspecialchars(json_encode($cardSubjects), ENT_QUOTES); ?>)" style="width: 100%; justify-content: center; margin-bottom: 8px;">
+                                            <i class="fas fa-list"></i> Subjects
+                                        </button>
                                         <button class="btn btn-primary" onclick="window.location.href='<?php echo APP_URL; ?>admin/edit-help-topic?id=<?php echo $topic['id']; ?>'" style="width: 100%; justify-content: center;">
                                             <i class="fas fa-edit"></i> Edit Topic
                                         </button>
@@ -539,15 +556,10 @@
 
                         <!-- Time Range Selector -->
                         <div style="margin-bottom: 30px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                            <label style="font-weight: 600; color: #333;">Time Range:</label>
-                            <select id="analyticsTimeRange" onchange="loadAnalytics()" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 5px;">
-                                <option value="6">Last 6 hours</option>
-                                <option value="12">Last 12 hours</option>
-                                <option value="24" selected>Last 24 hours</option>
-                                <option value="48">Last 48 hours</option>
-                                <option value="72">Last 3 days</option>
-                                <option value="168">Last 7 days</option>
-                            </select>
+                            <label style="font-weight: 600; color: #333;">From:</label>
+                            <input type="date" id="analyticsStartDate" value="<?php echo date('Y-m-d', strtotime('-7 days')); ?>" onchange="loadAnalytics()" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 5px;">
+                            <label style="font-weight: 600; color: #333;">To:</label>
+                            <input type="date" id="analyticsEndDate" value="<?php echo date('Y-m-d'); ?>" onchange="loadAnalytics()" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 5px;">
                             <button class="btn btn-primary" onclick="downloadAnalyticsReport()" style="margin-left: auto;">
                                 📥 Download Report
                             </button>
@@ -621,7 +633,302 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Ticket Form Tab -->
+                <div id="form-content" class="tab-content">
+                    <div class="section">
+                        <h2>🎫 Ticket Creation Form Settings</h2>
+                        <p style="margin-bottom: 20px; color: #666;">
+                            Control how the ticket creation page looks — the subject field type, visible fields and custom labels.
+                            Each user group has its own independent form, so you can configure them separately.
+                        </p>
+
+                        <?php
+                        $groupLabels = ['user' => '🫅 User', 'admin' => '🛠️ Admin', 'guest' => '👤 Guest'];
+                        $groupDesc = [
+                            'user' => 'regular logged-in users (staff/students)',
+                            'admin' => 'admins, super admins & department managers',
+                            'guest' => 'the public guest submission form'
+                        ];
+                        ?>
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:20px; padding:14px 16px; background:#f3f4f6; border:1px solid #e0e0e0; border-radius:8px;">
+                            <strong style="color:#333; margin-right:4px;">Form for:</strong>
+                            <?php foreach (['user', 'admin', 'guest'] as $g): ?>
+                                <a href="?group=<?php echo $g; ?>#tab-form"
+                                   style="display:inline-block; padding:8px 16px; border-radius:6px; text-decoration:none; font-weight:600; font-size:14px;
+                                          <?php echo ($activeGroup === $g) ? 'background:#667eea; color:#fff; box-shadow:0 2px 6px rgba(102,126,234,.4);' : 'background:#fff; color:#444; border:1px solid #d0d0d0;'; ?>">
+                                    <?php echo $groupLabels[$g]; ?>
+                                </a>
+                            <?php endforeach; ?>
+                            <span style="color:#888; font-size:13px;">
+                                — editing the <strong style="color:#333;"><?php echo $groupLabels[$activeGroup]; ?></strong> form
+                                (<?php echo $groupDesc[$activeGroup]; ?>)
+                            </span>
+                        </div>
+
+                        <div style="background: #f0f8ff; border: 1px solid #b3d9ff; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                            <strong>💡 How to configure the form:</strong>
+                            <ol style="margin: 10px 0 0 20px; color: #555;">
+                                <li>Choose the <strong>subject field type</strong> below (free text or dropdown).</li>
+                                <li>If <strong>"Dropdown list"</strong> is selected, <em>use the Subject Editor below</em> to set the subjects for each help topic — topics with no subjects will fall back to free text on the form.</li>
+                                <li>Toggle which <strong>fields are visible</strong> (phone, ID, Vodafone, attachments, priority).</li>
+                                <li>Create your own fields — labels with a chosen type (text, paragraph, dropdown, number, date, email) — in the <strong>Custom Fields</strong> section.</li>
+                                <li>Click <strong>"💾 Save Settings"</strong>.</li>
+                            </ol>
+                        </div>
+
+                        <form id="ticketFormSettingsForm">
+                            <!-- Subject Field Type -->
+                            <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); margin-bottom: 20px;">
+                                <h3 style="color: #333; margin-bottom: 10px;">📝 Subject Field</h3>
+                                <p style="color: #666; font-size: 13px; margin-bottom: 15px;">
+                                    Choose how users enter the ticket subject. When "dropdown" is selected, each help topic's predefined subject options (configured below) are shown; the user must first pick a help topic.
+                                </p>
+                                <label style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                    <input type="radio" name="subject_type" value="text" onchange="toggleSubjectTypeAlert()" <?php echo (($formSettings['subject_type'] ?? 'text') === 'text') ? 'checked' : ''; ?>>
+                                    <strong>Free text input</strong> — user types any subject
+                                </label>
+                                <label style="display: block; cursor: pointer;">
+                                    <input type="radio" name="subject_type" value="select" onchange="toggleSubjectTypeAlert()" <?php echo (($formSettings['subject_type'] ?? 'text') === 'select') ? 'checked' : ''; ?>>
+                                    <strong>Dropdown list</strong> — user picks from the topic's predefined subjects
+                                </label>
+
+                                <div id="subjectTypeAlert" style="display: none; margin-top: 15px; background: #fff8e1; border: 1px solid #ffd54f; padding: 12px 15px; border-radius: 5px; color: #5d4e0a; font-size: 14px;">
+                                    ⚠️ <strong>Subject is set to a dropdown.</strong> Pick a help topic in the <strong>Subject Editor</strong> below and define its subject options. A topic that has no options will show a free-text box instead.
+                                </div>
+                            </div>
+
+                            <!-- Subject Options per Help Topic -->
+                            <div id="subject-options-section" style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); margin-bottom: 20px;">
+                                <h3 style="color: #333; margin-bottom: 10px;">📋 Subject Options per Help Topic</h3>
+                                <p style="color: #666; font-size: 13px; margin-bottom: 15px;">
+                                    Define the predefined subjects for each help topic. These appear in the subject dropdown when "Dropdown list" is selected above.
+                                </p>
+
+                                <!-- Subject editor: add, edit, delete, save -->
+                                <div style="background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 6px; padding: 15px; margin-bottom: 15px;">
+                                    <strong style="color: #333;">📝 Subject Editor — add, edit &amp; delete options</strong>
+                                    <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; align-items: center;">
+                                        <select id="subjects-topic-select" onchange="loadTopicSubjects()" style="padding: 8px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; min-width: 180px;">
+                                            <option value="">-- Select Help Topic --</option>
+                                            <?php if (!empty($topics)): ?>
+                                                <?php foreach ($topics as $topic): ?>
+                                                    <option value="<?php echo htmlspecialchars($topic['id']); ?>"><?php echo htmlspecialchars($topic['name']); ?></option>
+                                                <?php endforeach; ?>
+                                            <?php endif; ?>
+                                        </select>
+                                        <input type="text" id="subjects-raw-input" placeholder="Internet is down, Cannot login, Forgot password" style="flex: 1; min-width: 220px; padding: 8px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px;">
+                                        <button type="button" class="btn btn-primary" onclick="addSubjectOptions()" style="padding: 8px 16px;">➕ Add</button>
+                                    </div>
+                                    <small style="color: #666; display: block; margin-top: 8px;">
+                                        New options (comma-separated) are added to the list below. Edit any option's text, press <strong>✕</strong> to remove it, then click <strong>💾 Save Changes</strong>.
+                                    </small>
+
+                                    <div id="subjects-list" style="margin-top: 12px;"></div>
+
+                                    <div style="margin-top: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                        <button type="button" class="btn btn-primary" onclick="saveSubjectEditor()" style="padding: 8px 16px;">💾 Save Changes</button>
+                                        <span id="subjects-quick-status" style="font-weight: 600;"></span>
+                                    </div>
+                                </div>
+
+                                <table class="topics-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Help Topic</th>
+                                            <th>Subject Options</th>
+                                            <th style="width: 130px;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php if (!empty($topics)): ?>
+                                            <?php foreach ($topics as $topic):
+                                                $topicSubjects = json_decode($topic['subjects'] ?? '', true);
+                                                $topicSubjects = is_array($topicSubjects) ? $topicSubjects : [];
+                                            ?>
+                                            <tr>
+                                                <td><strong><?php echo htmlspecialchars($topic['name']); ?></strong></td>
+                                                <td>
+                                                    <?php if (!empty($topicSubjects)): ?>
+                                                        <span style="display: inline-block; background: #e8f5e9; border: 1px solid #a5d6a7; color: #2e7d32; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; margin-bottom: 6px;"><?php echo count($topicSubjects); ?> subject(s) — click ✕ to delete one</span>
+                                                        <br>
+                                                        <?php foreach ($topicSubjects as $subject): ?>
+                                                            <span style="display: inline-flex; align-items: center; gap: 6px; background: #e8f4f8; border: 1px solid #c5e1ec; padding: 3px 4px 3px 10px; margin: 2px; border-radius: 12px; font-size: 12px; color: #333;">
+                                                                <?php echo htmlspecialchars($subject); ?>
+                                                                <button type="button" title="Remove subject" onclick="removeSubjectChip(<?php echo $topic['id']; ?>, <?php echo htmlspecialchars(json_encode($subject), ENT_QUOTES); ?>)" style="background: none; border: none; color: #e74c3c; font-weight: 700; cursor: pointer; font-size: 15px; line-height: 1; padding: 0 3px; border-radius: 50%;">✕</button>
+                                                            </span>
+                                                        <?php endforeach; ?>
+                                                    <?php else: ?>
+                                                        <span style="display: inline-block; background: #fff3e0; border: 1px solid #ffb74d; color: #e65100; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;">⚠️ No subjects yet</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td>
+                                                    <button type="button" class="btn btn-sm btn-primary" onclick="openSubjectModal(<?php echo $topic['id']; ?>, '<?php echo htmlspecialchars(addslashes($topic['name'])); ?>', <?php echo htmlspecialchars(json_encode($topicSubjects), ENT_QUOTES); ?>)">
+                                                        <?php echo !empty($topicSubjects) ? '✏️ Edit / Delete Subjects' : '➕ Add Subjects'; ?>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <?php endforeach; ?>
+                                        <?php else: ?>
+                                            <tr>
+                                                <td colspan="3" style="text-align: center; color: #999;">No help topics found</td>
+                                            </tr>
+                                        <?php endif; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Field Visibility -->
+                            <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); margin-bottom: 20px;">
+                                <h3 style="color: #333; margin-bottom: 10px;">👁️ Visible Fields</h3>
+                                <p style="color: #666; font-size: 13px; margin-bottom: 15px;">
+                                    Toggle which optional fields appear on the ticket creation page. The subject, help topic and description are always shown.
+                                </p>
+
+                                <?php
+                                $fieldToggles = [
+                                    ['show_phone', 'Phone Number', 'Telephone number used for contact'],
+                                    ['show_ext', 'Extension (Ext)', 'Internal phone extension next to the phone number'],
+                                    ['show_student_id', 'Student ID / Staff ID', 'School or employee identifier'],
+                                    ['show_vodafone', 'School Vodafone Number', 'Mobile/Vodafone contact number'],
+                                    ['show_attachments', 'Attachments', 'Ability to upload files with the ticket'],
+                                    ['show_priority', 'Priority', 'Priority selection (logged-in users)']
+                                ];
+                                ?>
+                                <?php foreach ($fieldToggles as $toggle): ?>
+                                    <label style="display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 8px; background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 6px; cursor: pointer;">
+                                        <input type="checkbox" name="<?php echo $toggle[0]; ?>" value="1" style="width: 18px; height: 18px; cursor: pointer;"
+                                               <?php echo ($formSettings[$toggle[0]] ?? 1) ? 'checked' : ''; ?>>
+                                        <span>
+                                            <strong style="color: #333;"><?php echo htmlspecialchars($toggle[1]); ?></strong>
+                                            <small style="display: block; color: #888; font-size: 12px;"><?php echo htmlspecialchars($toggle[2]); ?></small>
+                                        </span>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+
+                            <!-- Custom Fields (Labels) -->
+                            <div id="custom-fields-section" style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); margin-bottom: 20px;">
+                                <h3 style="color: #333; margin-bottom: 10px;">🏷️ Custom Fields (Labels)</h3>
+                                <p style="color: #666; font-size: 13px; margin-bottom: 15px;">
+                                    Create your own labels and choose how each one appears on the ticket form — single-line text, paragraph, dropdown, number, date or email.
+                                    These fields belong to the selected form group only and the submitted values are stored on the ticket.
+                                </p>
+
+                                <div style="margin-bottom: 15px;">
+                                    <button type="button" class="btn btn-primary" onclick="openFieldModal()">➕ Add Field</button>
+                                </div>
+
+                                <?php if (!empty($formFields)): ?>
+                                <table class="topics-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Label</th>
+                                            <th>Type</th>
+                                            <th>Options</th>
+                                            <th>Required</th>
+                                            <th>Order</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($formFields as $field): ?>
+                                        <tr>
+                                            <td><strong><?php echo htmlspecialchars($field['label']); ?></strong></td>
+                                            <td><?php echo htmlspecialchars($field['field_type']); ?></td>
+                                            <td style="max-width: 220px;">
+                                                <?php
+                                                    $fopts = json_decode($field['options'] ?? '', true);
+                                                    if (is_array($fopts) && !empty($fopts)) {
+                                                        echo htmlspecialchars(implode(', ', $fopts));
+                                                    } else {
+                                                        echo '<span style="color:#999;">—</span>';
+                                                    }
+                                                ?>
+                                            </td>
+                                            <td><?php echo $field['is_required'] ? 'Yes' : 'No'; ?></td>
+                                            <td><?php echo (int)$field['sort_order']; ?></td>
+                                            <td>
+                                                <button type="button" class="btn btn-sm <?php echo $field['is_active'] ? 'btn-primary' : ''; ?>" style="<?php echo $field['is_active'] ? '' : 'background:#999; color:#fff;'; ?>" onclick="toggleField(<?php echo (int)$field['id']; ?>)">
+                                                    <?php echo $field['is_active'] ? '🟢 Active' : '⚪ Disabled'; ?>
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <button type="button" class="btn btn-sm btn-primary" onclick="openFieldModal(<?php echo (int)$field['id']; ?>)">✏️ Edit</button>
+                                                <button type="button" class="btn btn-sm" style="background:#e74c3c; color:#fff;" onclick="deleteField(<?php echo (int)$field['id']; ?>)">🗑 Delete</button>
+                                            </td>
+                                        </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                                <?php else: ?>
+                                    <div style="padding: 20px; background: #f8f9fa; border: 1px dashed #bbb; border-radius: 6px; color: #888; text-align: center;">
+                                        No custom fields yet. Click <strong>➕ Add Field</strong> to create your first label.
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+
+                            <div style="display: flex; gap: 12px; align-items: center;">
+                                <button type="button" class="btn btn-primary" onclick="saveTicketFormSettings()">
+                                    💾 Save Settings
+                                </button>
+                                <span id="form-settings-status" style="color: #2ed573; font-weight: 600;"></span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Custom Field Modal -->
+    <div id="fieldModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:2000; align-items:center; justify-content:center;">
+        <div style="background:#fff; padding:25px; border-radius:8px; width:90%; max-width:520px; box-shadow:0 4px 16px rgba(0,0,0,0.25); max-height:95vh; overflow-y:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <h3 id="fieldModalTitle" style="color:#333; margin:0;">➕ Add Field</h3>
+                <span onclick="closeFieldModal()" style="cursor:pointer; font-size:26px; color:#999; line-height:1;">&times;</span>
+            </div>
+            <form id="fieldForm" onsubmit="event.preventDefault(); saveField();">
+                <input type="hidden" id="ff_id" name="id">
+                <div class="form-group">
+                    <label for="ff_label" style="display:block; margin-bottom:8px; font-weight:600; color:#333;">Label <span style="color:#e74c3c;">*</span></label>
+                    <input type="text" id="ff_label" name="label" placeholder="e.g. Department, Room Number, Project Name" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px; box-sizing:border-box;">
+                </div>
+                <div class="form-group">
+                    <label for="ff_type" style="display:block; margin-bottom:8px; font-weight:600; color:#333;">Field Type</label>
+                    <select id="ff_type" name="field_type" onchange="toggleFieldOptions()" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px;">
+                        <option value="text">Text (single line)</option>
+                        <option value="textarea">Textarea (paragraph)</option>
+                        <option value="select">Dropdown (select)</option>
+                        <option value="number">Number</option>
+                        <option value="date">Date</option>
+                        <option value="email">Email</option>
+                    </select>
+                </div>
+                <div class="form-group" id="ff_options_wrap" style="display:none;">
+                    <label for="ff_options" style="display:block; margin-bottom:8px; font-weight:600; color:#333;">Options <span style="color:#e74c3c;">*</span></label>
+                    <textarea id="ff_options" name="options" rows="4" placeholder="Option 1&#10;Option 2&#10;Option 3" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px; box-sizing:border-box; resize:vertical;"></textarea>
+                    <small style="color:#888;">One option per line (or comma-separated).</small>
+                </div>
+                <div style="display:flex; gap:20px; margin:15px 0;">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="checkbox" id="ff_required" name="is_required" value="1" style="width:17px; height:17px; cursor:pointer;"> Required
+                    </label>
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="checkbox" id="ff_active" name="is_active" value="1" checked style="width:17px; height:17px; cursor:pointer;"> Active on form
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label for="ff_sort" style="display:block; margin-bottom:8px; font-weight:600; color:#333;">Display Order</label>
+                    <input type="number" id="ff_sort" name="sort_order" value="0" min="0" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px; box-sizing:border-box;">
+                    <small style="color:#888;">Lower numbers appear first.</small>
+                </div>
+                <div style="display:flex; gap:10px; justify-content:flex-end;">
+                    <button type="button" class="btn" style="background:#999;" onclick="closeFieldModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">💾 Save Field</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -679,8 +986,24 @@
                 document.querySelector('.tab:nth-child(5)').classList.add('active');
                 document.getElementById('analytics-content').classList.add('active');
                 loadAnalytics();
+            } else if (tab === 'form') {
+                document.querySelector('.tab:nth-child(6)').classList.add('active');
+                document.getElementById('form-content').classList.add('active');
+            }
+            if (history.replaceState) {
+                history.replaceState(null, '', '#tab-' + tab);
             }
         }
+
+        // Restore the last active tab after a page reload
+        (function restoreTabFromHash() {
+            var h = location.hash;
+            if (h === '#tab-sla') switchTab('sla');
+            else if (h === '#tab-keywords') switchTab('keywords');
+            else if (h === '#tab-trending') switchTab('trending');
+            else if (h === '#tab-analytics') switchTab('analytics');
+            else if (h === '#tab-form') switchTab('form');
+        })();
 
         // Modal for editing keywords
         function openKeywordModal(topicId, topicName, keywords) {
@@ -823,6 +1146,470 @@
         function closeKeywordModal() {
             const modal = document.getElementById('keywordModal');
             if (modal) modal.remove();
+        }
+
+        // Modal for editing predefined subjects per help topic
+        function openSubjectModal(topicId, topicName, subjects) {
+            let subjectsList = [];
+            try {
+                if (subjects) {
+                    if (typeof subjects === 'object') {
+                        subjectsList = Array.isArray(subjects) ? subjects : [];
+                    } else if (typeof subjects === 'string' && subjects.trim()) {
+                        subjectsList = JSON.parse(subjects);
+                        if (!Array.isArray(subjectsList)) subjectsList = [];
+                    }
+                }
+            } catch(e) {
+                console.error('Error parsing subjects:', e);
+            }
+
+            // Make sure every entry is a string (data may have come from PHP objects)
+            subjectsList = subjectsList.map(s => (typeof s === 'object' && s !== null) ? (s.subject || '') : String(s || ''));
+
+            const modalHtml = `
+                <div class="modal" id="subjectModal" style="display:block;">
+                    <div class="modal-content" style="max-width: 700px;">
+                        <div class="modal-header">
+                            <h3>Manage Subject Options for: ${topicName}</h3>
+                            <span class="close" onclick="closeSubjectModal()">&times;</span>
+                        </div>
+                        <div style="padding: 20px;">
+                            <p style="color: #666; margin-bottom: 15px;">
+                                Add the predefined subjects that users can pick when creating a ticket under this help topic (only used when the subject field is a dropdown).
+                                <br><strong>✏️ Edit</strong> any subject by changing its text &nbsp;•&nbsp; <strong>❌</strong> removes that row &nbsp;•&nbsp; click <strong>💾 Save</strong> when done.
+                            </p>
+                            <div id="subjectsList"></div>
+                            <button type="button" class="btn btn-sm" onclick="addSubjectRow()" style="background: #667eea; color: white; margin-top: 10px;">
+                                ➕ Add Subject
+                            </button>
+                            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; padding-top: 15px; border-top: 1px solid #ddd;">
+                                <button type="button" class="btn" onclick="closeSubjectModal()" style="background: #999;">Cancel</button>
+                                <button type="button" class="btn btn-primary" onclick="saveSubjects(${topicId})">💾 Save</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+            renderSubjects(subjectsList);
+
+            if (subjectsList.length === 0) {
+                addSubjectRow();
+            }
+        }
+
+        function renderSubjects(subjectsList) {
+            const container = document.getElementById('subjectsList');
+            container.innerHTML = '';
+            subjectsList.forEach(subject => {
+                addSubjectRow(subject);
+            });
+        }
+
+        function addSubjectRow(subject = '') {
+            const container = document.getElementById('subjectsList');
+            const rowId = 'subject-row-' + Date.now() + Math.random();
+            const rowHtml = `
+                <div class="subject-row" id="${rowId}" style="display: flex; gap: 10px; margin-bottom: 10px; align-items: center;">
+                    <input type="text" class="subject-input" value="${String(subject || '').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" placeholder="e.g., Cannot access my account"
+                           style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px;">
+                    <button type="button" onclick="removeSubjectRow('${rowId}')"
+                            style="background: #e74c3c; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-weight: 600;">
+                        ❌
+                    </button>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', rowHtml);
+        }
+
+        function removeSubjectRow(rowId) {
+            const row = document.getElementById(rowId);
+            if (row) row.remove();
+        }
+
+        function saveSubjects(topicId) {
+            const rows = document.querySelectorAll('.subject-row');
+            const subjects = [];
+
+            rows.forEach(row => {
+                const subject = row.querySelector('.subject-input').value.trim();
+                if (subject) {
+                    subjects.push(subject);
+                }
+            });
+
+            const formData = new FormData();
+            formData.append('topic_id', topicId);
+            formData.append('subjects', JSON.stringify(subjects));
+            formData.append('group', activeFormGroup);
+
+            fetch('<?php echo APP_URL; ?>admin/update-help-topic-subjects', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    closeSubjectModal();
+                    alert('✅ Subject options updated successfully!');
+                    location.reload();
+                } else {
+                    alert('❌ Error: ' + (data.message || 'Failed to update subjects'));
+                }
+            })
+            .catch(error => {
+                console.error('Error updating subjects:', error);
+                alert('❌ Error updating subjects. Please try again.');
+            });
+        }
+
+        function closeSubjectModal() {
+            const modal = document.getElementById('subjectModal');
+            if (modal) modal.remove();
+        }
+
+        // Show/hide the "dropdown needs subjects" reminder based on the selected subject type
+        function toggleSubjectTypeAlert() {
+            var selectType = document.querySelector('input[name="subject_type"]:checked');
+            var alertBox = document.getElementById('subjectTypeAlert');
+            if (alertBox) {
+                alertBox.style.display = (selectType && selectType.value === 'select') ? 'block' : 'none';
+            }
+        }
+
+        // Which group's form is being edited on this page (set server-side)
+        var activeFormGroup = <?php echo json_encode($activeGroup); ?>;
+
+        // Save ticket form settings (subject type + field visibility toggles)
+        function saveTicketFormSettings() {
+            const form = document.getElementById('ticketFormSettingsForm');
+            const formData = new FormData(form);
+            formData.append('group', activeFormGroup);
+
+            fetch('<?php echo APP_URL; ?>admin/update-ticket-form-settings', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                const status = document.getElementById('form-settings-status');
+                status.textContent = data.success ? '✅ ' + data.message : '❌ ' + (data.message || 'Failed to save');
+                setTimeout(() => { status.textContent = ''; }, 4000);
+
+                if (data.success) {
+                    toggleSubjectTypeAlert();
+                    var selectType = document.querySelector('input[name="subject_type"]:checked');
+                    if (selectType && selectType.value === 'select') {
+                        // Guide the admin straight to the subject configuration table
+                        setTimeout(function() {
+                            var section = document.getElementById('subject-options-section');
+                            if (section) {
+                                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                section.style.transition = 'box-shadow 0.5s';
+                                section.style.boxShadow = '0 0 0 3px #ffd54f';
+                                setTimeout(function() {
+                                    section.style.boxShadow = '0 2px 4px rgba(0,0,0,0.08)';
+                                }, 2500);
+                            }
+                        }, 200);
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error saving settings:', error);
+                const status = document.getElementById('form-settings-status');
+                status.textContent = '❌ Error saving settings. Please try again.';
+                setTimeout(() => { status.textContent = ''; }, 4000);
+            });
+        }
+
+        // ---- Subject editor (add / edit / delete / save, all in one box) ----
+        // Server-provided map of help topic id => current subjects
+        var topicsSubjectsMap = <?php
+            $subjectsMap = [];
+            foreach ($topics as $topic) {
+                $sArr = json_decode($topic['subjects'] ?? '', true);
+                $subjectsMap[$topic['id']] = is_array($sArr) ? array_values(array_map('strval', $sArr)) : [];
+            }
+            echo json_encode($subjectsMap);
+        ?>;
+
+        function createSubjectRow(subject) {
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex; gap:8px; align-items:center; margin-bottom:6px;';
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'subject-input';
+            input.value = subject;
+            input.style.cssText = 'flex:1; padding:7px 9px; border:1px solid #ddd; border-radius:5px; font-size:14px; box-sizing:border-box;';
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.title = 'Remove this subject';
+            del.textContent = '✕';
+            del.style.cssText = 'background:#e74c3c; color:#fff; border:none; border-radius:5px; width:32px; height:32px; cursor:pointer; font-size:15px; font-weight:700; flex:none;';
+            del.onclick = function() { row.remove(); };
+            row.appendChild(input);
+            row.appendChild(del);
+            return row;
+        }
+
+        function renderSubjectEditorList() {
+            const select = document.getElementById('subjects-topic-select');
+            const list = document.getElementById('subjects-list');
+            if (!select || !list) return;
+            const topicId = select.value;
+            list.innerHTML = '';
+            if (!topicId) {
+                list.innerHTML = '<div style="color:#999; font-size:13px;">⬆️ Select a help topic above to manage its subjects.</div>';
+                return;
+            }
+            const subjects = topicsSubjectsMap[topicId] || [];
+            if (!subjects.length) {
+                list.innerHTML = '<div style="color:#999; font-size:13px;">No subjects yet — type options above and click ➕ Add.</div>';
+                return;
+            }
+            subjects.forEach(function(s) {
+                list.appendChild(createSubjectRow(s));
+            });
+        }
+
+        function loadTopicSubjects() {
+            const status = document.getElementById('subjects-quick-status');
+            if (status) status.textContent = '';
+            renderSubjectEditorList();
+        }
+
+        function addSubjectOptions() {
+            const select = document.getElementById('subjects-topic-select');
+            const rawInput = document.getElementById('subjects-raw-input');
+            const status = document.getElementById('subjects-quick-status');
+            if (!select || !rawInput || !status) return;
+            const topicId = select.value;
+            const newOnes = rawInput.value.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+
+            if (!topicId) {
+                status.style.color = '#e74c3c';
+                status.textContent = '❌ Select a help topic first.';
+                setTimeout(function(){ status.textContent = ''; }, 4000);
+                return;
+            }
+            if (!newOnes.length) {
+                status.style.color = '#e74c3c';
+                status.textContent = '❌ Enter at least one subject.';
+                setTimeout(function(){ status.textContent = ''; }, 4000);
+                return;
+            }
+
+            const existing = topicsSubjectsMap[topicId] || (topicsSubjectsMap[topicId] = []);
+            const seen = {};
+            existing.forEach(function(s){ seen[s] = true; });
+            let added = 0;
+            newOnes.forEach(function(s) {
+                if (!seen[s]) { seen[s] = true; existing.push(s); added++; }
+            });
+
+            renderSubjectEditorList();
+            rawInput.value = '';
+            status.style.color = added ? '#2ed573' : '#e67e22';
+            status.textContent = added
+                ? '➕ Added ' + added + ' option(s) to the list below — click 💾 Save Changes to keep them.'
+                : 'All of those already exist in the list.';
+            setTimeout(function(){ status.textContent = ''; }, 6000);
+        }
+
+        function saveSubjectEditor() {
+            const select = document.getElementById('subjects-topic-select');
+            const status = document.getElementById('subjects-quick-status');
+            if (!select || !status) return;
+            const topicId = select.value;
+            if (!topicId) {
+                status.style.color = '#e74c3c';
+                status.textContent = '❌ Select a help topic first.';
+                setTimeout(function(){ status.textContent = ''; }, 4000);
+                return;
+            }
+
+            const subjects = Array.prototype.map.call(
+                document.querySelectorAll('.subject-input'),
+                function(inp) { return inp.value.trim(); }
+            ).filter(Boolean);
+
+            const formData = new FormData();
+            formData.append('topic_id', topicId);
+            formData.append('subjects', JSON.stringify(subjects));
+            formData.append('group', activeFormGroup);
+
+            fetch('<?php echo APP_URL; ?>admin/update-help-topic-subjects', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                status.style.color = data.success ? '#2ed573' : '#e74c3c';
+                status.textContent = data.success ? '✅ ' + data.message : '❌ ' + (data.message || 'Failed to save');
+                if (data.success) {
+                    setTimeout(function(){ location.reload(); }, 800);
+                } else {
+                    setTimeout(function(){ status.textContent = ''; }, 4000);
+                }
+            })
+            .catch(function(err) {
+                console.error('Error saving subjects:', err);
+                status.style.color = '#e74c3c';
+                status.textContent = '❌ Error saving subjects. Please try again.';
+                setTimeout(function(){ status.textContent = ''; }, 4000);
+            });
+        }
+
+        // Remove a single subject option (the ✕ on a chip in the table)
+        function removeSubjectChip(topicId, subject) {
+            if (!confirm('Remove subject "' + subject + '" from this topic?')) return;
+
+            const formData = new FormData();
+            formData.append('topic_id', topicId);
+            formData.append('subject', subject);
+            formData.append('group', activeFormGroup);
+
+            fetch('<?php echo APP_URL; ?>admin/remove-help-topic-subject', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✅ ' + data.message);
+                    location.reload();
+                } else {
+                    alert('❌ ' + (data.message || 'Failed to remove subject'));
+                }
+            })
+            .catch(error => {
+                console.error('Error removing subject:', error);
+                alert('❌ Error removing subject. Please try again.');
+            });
+        }
+
+        // Show the correct alert state when the tab is first opened
+        toggleSubjectTypeAlert();
+
+        // Pre-load the Subject Editor with the first help topic so options are visible immediately
+        (function initSubjectEditor() {
+            var sel = document.getElementById('subjects-topic-select');
+            if (sel && sel.options.length > 1) {
+                sel.selectedIndex = 1;
+            }
+            loadTopicSubjects();
+        })();
+
+        // ---- Custom Fields (labels) builder ----
+        var formFieldsJson = <?php echo json_encode($formFields); ?>;
+
+        function openFieldModal(id) {
+            var modal = document.getElementById('fieldModal');
+            var form = document.getElementById('fieldForm');
+            form.reset();
+            document.getElementById('ff_id').value = '';
+            document.getElementById('ff_required').checked = false;
+            document.getElementById('ff_active').checked = true;
+            document.getElementById('ff_sort').value = '0';
+            document.getElementById('fieldModalTitle').textContent = '➕ Add Field';
+
+            var field = null;
+            if (id) {
+                for (var i = 0; i < formFieldsJson.length; i++) {
+                    if (String(formFieldsJson[i].id) === String(id)) { field = formFieldsJson[i]; break; }
+                }
+            }
+            if (field) {
+                document.getElementById('fieldModalTitle').textContent = '✏️ Edit Field';
+                document.getElementById('ff_id').value = field.id;
+                document.getElementById('ff_label').value = field.label;
+                document.getElementById('ff_type').value = field.field_type;
+                document.getElementById('ff_required').checked = !!field.is_required;
+                document.getElementById('ff_active').checked = !!field.is_active;
+                document.getElementById('ff_sort').value = field.sort_order;
+                var opts = [];
+                if (field.options) { try { opts = JSON.parse(field.options); } catch (e) {} }
+                document.getElementById('ff_options').value = Array.isArray(opts) ? opts.join('\n') : '';
+            }
+            toggleFieldOptions();
+            modal.style.display = 'flex';
+        }
+
+        function closeFieldModal() {
+            document.getElementById('fieldModal').style.display = 'none';
+        }
+
+        function toggleFieldOptions() {
+            var isSelect = document.getElementById('ff_type').value === 'select';
+            document.getElementById('ff_options_wrap').style.display = isSelect ? 'block' : 'none';
+        }
+
+        function collectFieldForm() {
+            var formData = new FormData(document.getElementById('fieldForm'));
+            formData.set('is_required', document.getElementById('ff_required').checked ? '1' : '0');
+            formData.set('is_active', document.getElementById('ff_active').checked ? '1' : '0');
+            formData.set('sort_order', document.getElementById('ff_sort').value || '0');
+            formData.append('group', activeFormGroup);
+            return formData;
+        }
+
+        function saveField() {
+            fetch('<?php echo APP_URL; ?>admin/save-ticket-form-field', {
+                method: 'POST',
+                body: collectFieldForm()
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('❌ ' + (data.message || 'Failed to save field'));
+                }
+            })
+            .catch(error => {
+                console.error('Error saving field:', error);
+                alert('❌ Error saving field. Please try again.');
+            });
+        }
+
+        function deleteField(id) {
+            if (!confirm('Delete this field? The form will stop asking for it. Already-submitted ticket values stay on the ticket.')) return;
+            var formData = new FormData();
+            formData.append('id', id);
+            fetch('<?php echo APP_URL; ?>admin/delete-ticket-form-field', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('❌ ' + (data.message || 'Failed to delete field'));
+                }
+            })
+            .catch(() => alert('❌ Error deleting field. Please try again.'));
+        }
+
+        function toggleField(id) {
+            var field = null;
+            for (var i = 0; i < formFieldsJson.length; i++) {
+                if (String(formFieldsJson[i].id) === String(id)) { field = formFieldsJson[i]; break; }
+            }
+            if (!field) return;
+            var opts = [];
+            if (field.options) { try { opts = JSON.parse(field.options); } catch (e) {} }
+            document.getElementById('ff_id').value = field.id;
+            document.getElementById('ff_label').value = field.label;
+            document.getElementById('ff_type').value = field.field_type;
+            document.getElementById('ff_required').checked = !!field.is_required;
+            document.getElementById('ff_active').checked = !field.is_active;
+            document.getElementById('ff_sort').value = field.sort_order;
+            document.getElementById('ff_options').value = Array.isArray(opts) ? opts.join('\n') : '';
+            saveField();
         }
 
         // Load SLA policies
@@ -1000,6 +1787,30 @@
 
         // ==================== TRENDING RULES FUNCTIONS ====================
 
+        // Map of help topic IDs to names (built server-side)
+        const helpTopicsMap = {
+            <?php if (!empty($topics)): ?>
+                <?php foreach ($topics as $topic): ?>
+                    <?php echo (int)$topic['id']; ?>: <?php echo json_encode($topic['name'] ?? ''); ?>,
+                <?php endforeach; ?>
+            <?php endif; ?>
+        };
+
+        // Show/hide the Help Topic dropdown based on the selected detection type
+        function handleRuleTypeChange() {
+            const type = document.getElementById('ruleType').value;
+            const group = document.getElementById('helpTopicSelectGroup');
+            const select = document.getElementById('helpTopicSelect');
+            if (type === 'help_topic') {
+                group.style.display = 'block';
+                select.required = true;
+            } else {
+                group.style.display = 'none';
+                select.value = '';
+                select.required = false;
+            }
+        }
+
         function loadTrendingRules() {
             fetch('?action=get-trending-rules')
                 .then(response => response.json())
@@ -1031,6 +1842,12 @@
             // Desktop table
             tbody.innerHTML = rules.map(rule => {
                 const typeLabel = rule.rule_type === 'help_topic' ? '📋 Help Topic' : '📝 Subject Pattern';
+                let topicName = '';
+                if (rule.rule_type === 'help_topic') {
+                    topicName = (rule.help_topic_id && helpTopicsMap[rule.help_topic_id])
+                        ? helpTopicsMap[rule.help_topic_id]
+                        : (rule.help_topic_id ? '#' + rule.help_topic_id : 'Any');
+                }
                 const priorityColors = {
                     'LOW': '#27ae60',
                     'MEDIUM': '#f39c12',
@@ -1044,7 +1861,7 @@
                 return `
                     <tr>
                         <td><strong>${escapeHtml(rule.rule_name)}</strong></td>
-                        <td>${typeLabel}</td>
+                        <td>${typeLabel}${topicName ? '<div style="color: #666; font-size: 12px; margin-top: 2px;">' + escapeHtml(topicName) + '</div>' : ''}</td>
                         <td>${rule.occurrence_count} users</td>
                         <td>${rule.time_window_hours}h</td>
                         <td><span style="color: ${priorityColors[rule.escalate_to_priority]}; font-weight: 600;">${rule.escalate_to_priority}</span></td>
@@ -1060,6 +1877,12 @@
             // Mobile cards
             mobileCards.innerHTML = rules.map(rule => {
                 const typeLabel = rule.rule_type === 'help_topic' ? '📋 Help Topic' : '📝 Subject Pattern';
+                let topicName = '';
+                if (rule.rule_type === 'help_topic') {
+                    topicName = (rule.help_topic_id && helpTopicsMap[rule.help_topic_id])
+                        ? helpTopicsMap[rule.help_topic_id]
+                        : (rule.help_topic_id ? '#' + rule.help_topic_id : 'Any');
+                }
                 const statusBadge = rule.is_active == 1 
                     ? '<span style="background: #27ae60; color: white; padding: 4px 8px; border-radius: 3px; font-size: 12px;">Active</span>'
                     : '<span style="background: #95a5a6; color: white; padding: 4px 8px; border-radius: 3px; font-size: 12px;">Inactive</span>';
@@ -1071,7 +1894,7 @@
                             ${statusBadge}
                         </div>
                         <div class="card-body">
-                            <p><strong>Type:</strong> ${typeLabel}</p>
+                            <p><strong>Type:</strong> ${typeLabel}${topicName ? ' — ' + escapeHtml(topicName) : ''}</p>
                             <p><strong>Threshold:</strong> ${rule.occurrence_count} users in ${rule.time_window_hours}h</p>
                             <p><strong>Escalate To:</strong> ${rule.escalate_to_priority}</p>
                         </div>
@@ -1089,6 +1912,8 @@
             document.getElementById('trendingRuleForm').reset();
             document.getElementById('trendingRuleId').value = '';
             document.getElementById('trendingRuleModalTitle').textContent = 'Add Escalation Rule';
+            document.getElementById('helpTopicSelect').value = '';
+            handleRuleTypeChange();
 
             if (ruleId) {
                 // Load rule data for editing
@@ -1104,7 +1929,9 @@
                             document.getElementById('timeWindow').value = rule.time_window_hours;
                             document.getElementById('escalateToPriority').value = rule.escalate_to_priority;
                             document.getElementById('isActive').checked = rule.is_active == 1;
+                            document.getElementById('helpTopicSelect').value = rule.help_topic_id || '';
                             document.getElementById('trendingRuleModalTitle').textContent = 'Edit Escalation Rule';
+                            handleRuleTypeChange();
                         }
                     });
             }
@@ -1190,10 +2017,21 @@
         let subjectUsersChart = null;
 
         function loadAnalytics() {
-            const hours = document.getElementById('analyticsTimeRange').value;
+            const startDate = document.getElementById('analyticsStartDate').value;
+            const endDate = document.getElementById('analyticsEndDate').value;
+
+            if (!startDate || !endDate) {
+                console.error('Please select both start and end dates.');
+                return;
+            }
+            if (endDate < startDate) {
+                console.error('End date cannot be before the start date.');
+                return;
+            }
 
             // Load summary stats
-            fetch(`?action=get-trending-analytics&hours=${hours}`)
+            if (window.LoadingIndicator) LoadingIndicator.showOverlay('Loading analytics...');
+            fetch(`?action=get-trending-analytics&start_date=${startDate}&end_date=${endDate}`)
                 .then(response => response.json())
                 .then(data => {
                     console.log('Analytics response:', data);
@@ -1211,6 +2049,9 @@
                 })
                 .catch(error => {
                     console.error('Error loading analytics:', error);
+                })
+                .finally(() => {
+                    if (window.LoadingIndicator) LoadingIndicator.hideOverlay();
                 });
         }
 
@@ -1639,8 +2480,10 @@
         }
 
         function downloadAnalyticsReport() {
-            const hours = document.getElementById('analyticsTimeRange').value;
-            window.location.href = `?action=download-trending-report&hours=${hours}`;
+            const startDate = document.getElementById('analyticsStartDate').value;
+            const endDate = document.getElementById('analyticsEndDate').value;
+            if (!startDate || !endDate) return;
+            window.location.href = `?action=download-trending-report&start_date=${startDate}&end_date=${endDate}`;
         }
 
         function formatDateTime(datetime) {
@@ -1673,12 +2516,27 @@
 
                 <div class="form-group">
                     <label for="ruleType">Detection Type *</label>
-                    <select id="ruleType" name="rule_type" required>
+                    <select id="ruleType" name="rule_type" required onchange="handleRuleTypeChange()">
                         <option value="help_topic">Help Topic (Same topic chosen by multiple users)</option>
                         <option value="subject_pattern">Subject Pattern (Similar subject lines)</option>
                     </select>
                     <small style="color: #666; display: block; margin-top: 5px;">
                         Help Topic = exact topic match | Subject Pattern = normalized text similarity
+                    </small>
+                </div>
+
+                <div class="form-group" id="helpTopicSelectGroup" style="display: none;">
+                    <label for="helpTopicSelect">Help Topic *</label>
+                    <select id="helpTopicSelect" name="specific_topic_id">
+                        <option value="">— Select a Help Topic —</option>
+                        <?php if (!empty($topics)): ?>
+                            <?php foreach ($topics as $topic): ?>
+                                <option value="<?php echo (int)$topic['id']; ?>"><?php echo htmlspecialchars($topic['name'] ?? ''); ?></option>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </select>
+                    <small style="color: #666; display: block; margin-top: 5px;">
+                        This rule only tracks occurrences of the selected help topic.
                     </small>
                 </div>
 

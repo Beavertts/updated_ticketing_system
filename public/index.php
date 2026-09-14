@@ -119,6 +119,8 @@ require_once('../app/models/DepartmentAgent.php');
 require_once('../app/models/TrendingIssue.php');
 require_once('../app/models/EmailSettings.php');
 require_once('../app/models/CannedResponse.php');
+require_once('../app/models/TicketFormSettings.php');
+require_once('../app/models/TicketFormField.php');
 
 // Load controllers
 require_once('../app/controllers/AuthController.php');
@@ -317,6 +319,10 @@ switch ($action) {
                 // Permission check handled in controller method
                 $controller->users();
                 break;
+            case 'user':
+                // Permission check handled in controller method
+                $controller->viewUser();
+                break;
             case 'departments':
                 $controller->departments();
                 break;
@@ -364,6 +370,24 @@ switch ($action) {
                 break;
             case 'update-help-topic-keywords':
                 $controller->updateHelpTopicKeywords();
+                break;
+            case 'update-help-topic-subjects':
+                $controller->updateHelpTopicSubjects();
+                break;
+            case 'add-help-topic-subjects':
+                $controller->addHelpTopicSubjects();
+                break;
+            case 'remove-help-topic-subject':
+                $controller->removeHelpTopicSubject();
+                break;
+            case 'update-ticket-form-settings':
+                $controller->updateTicketFormSettings();
+                break;
+            case 'save-ticket-form-field':
+                $controller->saveTicketFormField();
+                break;
+            case 'delete-ticket-form-field':
+                $controller->deleteTicketFormField();
                 break;
             case 'assign-agent':
                 $controller->assignAgent();
@@ -539,11 +563,6 @@ switch ($action) {
     case 'admin-reset-agent-password':
         $controller = new AdminController();
         $controller->resetAgentPassword();
-        break;
-
-    case 'admin-send-reset-link':
-        $controller = new AdminController();
-        $controller->sendResetLink();
         break;
 
     case 'admin-close-ticket':

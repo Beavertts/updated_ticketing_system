@@ -20,8 +20,8 @@ class Ticket
     public function create($data)
     {
         // Generate unique ticket number
-        $ticket_number = 'TKT-' . date('Ymd') . '-' . str_pad(rand(1, 9999), 4, '0', STR_PAD_LEFT);
-        
+        //$ticket_number = 'TKT-' . date('Ymd') . '-' . str_pad(rand(1, 9999), 4, '0', STR_PAD_LEFT);
+        $ticket_number = 'TKT-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(4)));
         // Prepare optional fields
         $department_id = $data['department_id'] ?? null;
         $sla_id = $data['sla_id'] ?? null;
@@ -31,17 +31,19 @@ class Ticket
         $trend_reason = $data['trend_reason'] ?? null;
         
         $query = "INSERT INTO " . $this->table . "
-                  (ticket_number, user_id, title, description, status, priority, category, department_id, sla_id, matched_keywords, auto_priority, escalated_by_trend, created_at, updated_at)
+                  (ticket_number, user_id, title, description, custom_fields, status, priority, category, department_id, sla_id, matched_keywords, auto_priority, escalated_by_trend, trend_reason, created_at, updated_at)
                   VALUES
-                  (:ticket_number, :user_id, :title, :description, :status, :priority, :category, :department_id, :sla_id, :matched_keywords, :auto_priority, :escalated_by_trend, NOW(), NOW())";
+                  (:ticket_number, :user_id, :title, :description, :custom_fields, :status, :priority, :category, :department_id, :sla_id, :matched_keywords, :auto_priority, :escalated_by_trend, :trend_reason, NOW(), NOW())";
 
         $stmt = $this->db->prepare($query);
 
         // Bind values
+        $custom_fields = $data['custom_fields'] ?? null;
         $stmt->bindParam(':ticket_number', $ticket_number);
         $stmt->bindParam(':user_id', $data['user_id']);
         $stmt->bindParam(':title', $data['title']);
         $stmt->bindParam(':description', $data['description']);
+        $stmt->bindParam(':custom_fields', $custom_fields);
         $stmt->bindParam(':status', $data['status']);
         $stmt->bindParam(':priority', $data['priority']);
         $stmt->bindParam(':category', $data['category']);
@@ -50,6 +52,7 @@ class Ticket
         $stmt->bindParam(':matched_keywords', $matched_keywords);
         $stmt->bindParam(':auto_priority', $auto_priority);
         $stmt->bindParam(':escalated_by_trend', $escalated_by_trend);
+        $stmt->bindParam(':trend_reason', $trend_reason);
 
         if ($stmt->execute()) {
             // Return array with ticket ID and ticket number
@@ -66,7 +69,8 @@ class Ticket
      */
     public function getById($id)
     {
-        $query = "SELECT t.id, t.ticket_number, t.user_id, t.assigned_to, t.title, t.description, 
+        $query = "SELECT t.id, t.ticket_number, t.user_id, t.assigned_to, t.title, t.description,
+                         t.custom_fields,
                          t.status, t.priority, t.category, t.department_id, t.created_at, t.updated_at,
                          t.merged_into, t.sla_id, t.matched_keywords, t.auto_priority, t.escalated_by_trend, t.trend_reason,
                          t.is_anonymized, t.anonymized_at, t.prevent_anonymization,
@@ -92,7 +96,8 @@ class Ticket
      */
     public function getByTicketNumber($ticketNumber)
     {
-        $query = "SELECT t.id, t.ticket_number, t.user_id, t.assigned_to, t.title, t.description, 
+        $query = "SELECT t.id, t.ticket_number, t.user_id, t.assigned_to, t.title, t.description,
+                         t.custom_fields,
                          t.status, t.priority, t.category, t.department_id, t.created_at, t.updated_at,
                          t.merged_into,
                          u.firstname, u.lastname, u.email, u.student_id, u.phone, u.ext, u.vodafone,
@@ -137,7 +142,8 @@ class Ticket
         $isSuperAdmin = false;
         
         // Base query
-        $query = "SELECT DISTINCT t.id, t.ticket_number, t.user_id, t.assigned_to, t.title, t.description, 
+        $query = "SELECT DISTINCT t.id, t.ticket_number, t.user_id, t.assigned_to, t.title, t.description,
+                         t.custom_fields,
                          t.status, t.priority, t.category, t.department_id, t.merged_into, 
                          t.created_at, t.updated_at, t.closed_at, t.first_response_at,
                          t.sla_id, t.matched_keywords, t.auto_priority, t.escalated_by_trend,
@@ -470,6 +476,7 @@ class Ticket
                   SET status = :status, 
                       reopened_count = reopened_count + 1,
                       last_reopened_at = NOW(),
+                      closed_at = NULL,
                       updated_at = NOW()
                   WHERE id = :id";
         
@@ -489,6 +496,7 @@ class Ticket
                                    SET status = :status,
                                        reopened_count = reopened_count + 1,
                                        last_reopened_at = NOW(),
+                                       closed_at = NULL,
                                        updated_at = NOW()
                                    WHERE id = :child_id";
                     

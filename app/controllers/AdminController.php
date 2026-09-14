@@ -38,12 +38,20 @@ class AdminController
         
         // Get all tickets for analytics
         $allTickets = $ticketModel->getAll(1000, 0); // Get all tickets
-        
+
+        // Resolve custom date range for analytics/reporting (start_date -> end_date)
+        list($analyticsStart, $analyticsEnd) = $this->resolveDateRange();
+
         // Prepare chart data - tickets created and closed by date
-        $chartData = $this->generateChartData();
+        $chartData = $this->generateChartData($analyticsStart, $analyticsEnd);
         
         // Prepare statistics data
-        $statisticsData = $this->generateStatisticsData();
+        $statisticsData = $this->generateStatisticsData($analyticsStart, $analyticsEnd);
+
+        // Default values for the dashboard date range controls
+        $defaultStartDate = $analyticsStart;
+        $defaultEndDate = $analyticsEnd;
+        $statsRangeLabel = date('F d, Y', strtotime($analyticsStart)) . ' - ' . date('F d, Y', strtotime($analyticsEnd));
         
         // Get SLA metrics by department
         $departmentMetrics = $this->getDepartmentMetrics();
@@ -57,6 +65,20 @@ class AdminController
         $agentServiceMetrics = $slaMetrics['agent_service'];
         $agentAwaitingCounts = $slaMetrics['agent_awaiting'];
         $departmentAwaitingCounts = $slaMetrics['department_awaiting'];
+
+        // True "overdue" = open ticket with no staff reply yet that has exceeded its SLA response deadline
+        $overdueByDepartment = [];
+        foreach ($ticketModel->countAwaitingResponseByDepartment() as $row) {
+            $overdueByDepartment[$row['name']] = (int)$row['awaiting_count'];
+        }
+        $overdueByTopic = [];
+        foreach ($ticketModel->countAwaitingResponseByTopic() as $row) {
+            $overdueByTopic[$row['topic_name']] = (int)$row['awaiting_count'];
+        }
+        $overdueByAgent = [];
+        foreach ($ticketModel->countAwaitingResponseByAgent() as $row) {
+            $overdueByAgent[$row['agent_name']] = (int)$row['awaiting_count'];
+        }
         
         // Debug: Log the awaiting counts
         error_log("Topic Awaiting Counts: " . print_r($topicAwaitingCounts, true));
@@ -64,6 +86,31 @@ class AdminController
         error_log("Department Awaiting Counts: " . print_r($departmentAwaitingCounts, true));
 
         include '../app/views/admin/dashboard.php';
+    }
+
+    /**
+     * Resolve a custom date range from GET parameters (or sensible defaults)
+     *
+     * @return array [start_date Y-m-d, end_date Y-m-d]
+     */
+    private function resolveDateRange()
+    {
+        $startDate = $_GET['start_date'] ?? '';
+        $endDate = $_GET['end_date'] ?? '';
+
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $startDate)) {
+            $startDate = date('Y-m-d', strtotime('-29 days'));
+        }
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $endDate)) {
+            $endDate = date('Y-m-d');
+        }
+
+        // Swap if end is before start
+        if (strtotime($endDate) < strtotime($startDate)) {
+            list($startDate, $endDate) = [$endDate, $startDate];
+        }
+
+        return [$startDate, $endDate];
     }
 
     /**
@@ -276,9 +323,16 @@ class AdminController
     /**
      * Generate chart data from tickets using database aggregation with caching
      */
-    private function generateChartData()
+    private function generateChartData($startDate = null, $endDate = null)
     {
-        $cacheKey = 'dashboard_chart_data';
+        if (!$startDate) {
+            $startDate = date('Y-m-d', strtotime('-29 days'));
+        }
+        if (!$endDate) {
+            $endDate = date('Y-m-d');
+        }
+
+        $cacheKey = 'dashboard_chart_data_' . $startDate . '_' . $endDate;
         $cached = Cache::get($cacheKey);
 
         if ($cached !== false) {
@@ -288,42 +342,45 @@ class AdminController
         $db = new Database();
         $pdo = $db->getConnection();
 
-        // Last 30 days data
         $created = [];
         $closed = [];
         $labels = [];
 
-        // Generate date range
-        for ($i = 29; $i >= 0; $i--) {
-            $date = new DateTime();
-            $date->modify("-$i days");
-            $dateStr = $date->format('Y-m-d');
-            $labels[] = $date->format('M d');
+        // Generate date range (inclusive)
+        $cursor = new DateTime($startDate);
+        $end = new DateTime($endDate);
+        while ($cursor <= $end) {
+            $labels[] = $cursor->format('M d');
+            $cursor->modify('+1 day');
         }
 
-        // Query for tickets created per day
+        // Query for tickets created per day within the range
         $createdQuery = "
             SELECT
                 DATE(created_at) as date,
                 COUNT(*) as count
             FROM tickets
-            WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+            WHERE created_at >= :start_date
+                AND created_at < DATE_ADD(:end_date, INTERVAL 1 DAY)
                 AND merged_into IS NULL
             GROUP BY DATE(created_at)
             ORDER BY DATE(created_at)
         ";
 
         $stmt = $pdo->prepare($createdQuery);
+        $stmt->bindParam(':start_date', $startDate);
+        $stmt->bindParam(':end_date', $endDate);
         $stmt->execute();
         $createdResults = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        // Query for tickets closed per day
+        // Query for tickets closed per day within the range
         $closedQuery = "
             SELECT
                 DATE(closed_at) as date,
                 COUNT(*) as count
             FROM tickets
-            WHERE closed_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+            WHERE closed_at >= :start_date
+                AND closed_at < DATE_ADD(:end_date, INTERVAL 1 DAY)
                 AND status = 'closed'
                 AND merged_into IS NULL
             GROUP BY DATE(closed_at)
@@ -331,37 +388,28 @@ class AdminController
         ";
 
         $stmt = $pdo->prepare($closedQuery);
+        $stmt->bindParam(':start_date', $startDate);
+        $stmt->bindParam(':end_date', $endDate);
         $stmt->execute();
         $closedResults = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        // Build arrays with data for each day
-        $createdData = [];
-        $closedData = [];
+        // Build lookup maps for created/closed counts
+        $createdMap = [];
+        foreach ($createdResults as $result) {
+            $createdMap[$result['date']] = (int)$result['count'];
+        }
+        $closedMap = [];
+        foreach ($closedResults as $result) {
+            $closedMap[$result['date']] = (int)$result['count'];
+        }
 
-        foreach ($labels as $index => $label) {
-            $date = new DateTime();
-            $date->modify("-" . (29 - $index) . " days");
-            $dateStr = $date->format('Y-m-d');
-
-            // Find created count for this date
-            $createdCount = 0;
-            foreach ($createdResults as $result) {
-                if ($result['date'] === $dateStr) {
-                    $createdCount = (int)$result['count'];
-                    break;
-                }
-            }
-            $createdData[] = $createdCount;
-
-            // Find closed count for this date
-            $closedCount = 0;
-            foreach ($closedResults as $result) {
-                if ($result['date'] === $dateStr) {
-                    $closedCount = (int)$result['count'];
-                    break;
-                }
-            }
-            $closedData[] = $closedCount;
+        // Fill arrays for each day in range
+        $cursor = new DateTime($startDate);
+        while ($cursor <= $end) {
+            $dateStr = $cursor->format('Y-m-d');
+            $createdData[] = $createdMap[$dateStr] ?? 0;
+            $closedData[] = $closedMap[$dateStr] ?? 0;
+            $cursor->modify('+1 day');
         }
 
         $result = [
@@ -377,9 +425,16 @@ class AdminController
     }    /**
      * Generate statistics data using database aggregation with caching
      */
-    private function generateStatisticsData()
+    private function generateStatisticsData($startDate = null, $endDate = null)
     {
-        $cacheKey = 'dashboard_statistics_data';
+        if (!$startDate) {
+            $startDate = date('Y-m-d', strtotime('-29 days'));
+        }
+        if (!$endDate) {
+            $endDate = date('Y-m-d');
+        }
+
+        $cacheKey = 'dashboard_statistics_data_' . $startDate . '_' . $endDate;
         $cached = Cache::get($cacheKey);
 
         if ($cached !== false) {
@@ -406,11 +461,14 @@ class AdminController
                 COUNT(CASE WHEN t.status = 'reopened' THEN 1 END) as reopened
             FROM departments d
             LEFT JOIN tickets t ON d.id = t.department_id AND t.merged_into IS NULL
+                AND t.created_at >= :start_date AND t.created_at < DATE_ADD(:end_date, INTERVAL 1 DAY)
             GROUP BY d.id, d.name
             ORDER BY d.name
         ";
 
         $stmt = $pdo->prepare($deptQuery);
+        $stmt->bindParam(':start_date', $startDate);
+        $stmt->bindParam(':end_date', $endDate);
         $stmt->execute();
         $departmentStats = [];
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -436,11 +494,14 @@ class AdminController
                 COUNT(CASE WHEN t.status = 'reopened' THEN 1 END) as reopened
             FROM tickets t
             WHERE t.merged_into IS NULL
+                AND t.created_at >= :start_date AND t.created_at < DATE_ADD(:end_date, INTERVAL 1 DAY)
             GROUP BY COALESCE(NULLIF(t.category, ''), 'Uncategorized')
             ORDER BY category
         ";
 
         $stmt = $pdo->prepare($topicQuery);
+        $stmt->bindParam(':start_date', $startDate);
+        $stmt->bindParam(':end_date', $endDate);
         $stmt->execute();
         $topicStats = [];
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -466,11 +527,14 @@ class AdminController
             FROM tickets t
             LEFT JOIN users u ON t.assigned_to = u.id
             WHERE t.merged_into IS NULL
+                AND t.created_at >= :start_date AND t.created_at < DATE_ADD(:end_date, INTERVAL 1 DAY)
             GROUP BY COALESCE(CONCAT(u.firstname, ' ', u.lastname), 'Unassigned')
             ORDER BY agent_name
         ";
 
         $stmt = $pdo->prepare($agentQuery);
+        $stmt->bindParam(':start_date', $startDate);
+        $stmt->bindParam(':end_date', $endDate);
         $stmt->execute();
         $agentStats = [];
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -494,9 +558,12 @@ class AdminController
                 COUNT(CASE WHEN status = 'reopened' THEN 1 END) as reopened
             FROM tickets
             WHERE merged_into IS NULL
+                AND created_at >= :start_date AND created_at < DATE_ADD(:end_date, INTERVAL 1 DAY)
         ";
 
         $stmt = $pdo->prepare($summaryQuery);
+        $stmt->bindParam(':start_date', $startDate);
+        $stmt->bindParam(':end_date', $endDate);
         $stmt->execute();
         $summary = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -616,10 +683,10 @@ class AdminController
         if (Auth::isDepartmentManager() && !Auth::isSuperAdmin()) {
             $departmentAgentModel = new DepartmentAgent();
             $userDepartmentIds = $departmentAgentModel->getUserDepartmentIds($userId);
-            $helpTopics = $departmentModel->getHelpTopicsForDepartments($userDepartmentIds);
+            $helpTopics = $departmentModel->getHelpTopicsForDepartments($userDepartmentIds, 'admin');
         } else {
             // Super Admins and Administrators see all topics
-            $helpTopics = $departmentModel->getAllHelpTopics();
+            $helpTopics = $departmentModel->getAllHelpTopics('admin');
         }
         
         echo json_encode(['success' => true, 'helpTopics' => $helpTopics]);
@@ -668,7 +735,46 @@ class AdminController
         $totalUsers = count($userModel->getAll());
         $totalPages = ceil($totalUsers / $limit);
 
+        $staffTotal = $userModel->countByRole(ROLE_ADMIN) + $userModel->countByRole(ROLE_AGENT);
+        $clientTotal = $userModel->countRegisteredUsers();
+        $guestTotal = $userModel->countGuestUsers();
+
         include '../app/views/admin/users.php';
+    }
+
+    /**
+     * Show a single user's detail page
+     */
+    public function viewUser()
+    {
+        Auth::requirePermission('user.view_all');
+
+        $id = $_GET['id'] ?? null;
+        if (!$id) {
+            $_SESSION['error'] = 'User ID required';
+            header('Location: ' . APP_URL . 'admin/users');
+            exit;
+        }
+
+        $userModel = new User();
+        $user = $userModel->findById($id);
+
+        if (!$user) {
+            $_SESSION['error'] = 'User not found';
+            header('Location: ' . APP_URL . 'admin/users');
+            exit;
+        }
+
+        $ticketModel = new Ticket();
+        $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+        $limit = 10;
+        $page = max($page, 1);
+        $offset = ($page - 1) * $limit;
+        $tickets = $ticketModel->getUserTickets($id, $limit, $offset);
+        $totalTickets = (int)$ticketModel->countUserTickets($id);
+        $totalPages = ceil($totalTickets / $limit);
+
+        include '../app/views/admin/view-user.php';
     }
 
     /**
@@ -1167,11 +1273,12 @@ class AdminController
         Auth::requirePermission('ticket.reopen');
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            header('Content-Type: application/json');
+
             $ticketId = $_POST['ticket_id'] ?? null;
 
             if (!$ticketId) {
-                $_SESSION['error'] = 'Invalid ticket';
-                header('Location: ' . APP_URL . 'admin/tickets');
+                echo json_encode(['success' => false, 'message' => 'Invalid ticket']);
                 exit;
             }
 
@@ -1179,36 +1286,32 @@ class AdminController
             $ticket = $ticketModel->getById($ticketId);
 
             if (!$ticket) {
-                $_SESSION['error'] = 'Ticket not found';
-                header('Location: ' . APP_URL . 'admin/tickets');
+                echo json_encode(['success' => false, 'message' => 'Ticket not found']);
                 exit;
             }
 
             // Check if ticket is closed or resolved
             if ($ticket['status'] !== 'closed' && $ticket['status'] !== 'resolved') {
-                $_SESSION['error'] = 'Can only reopen closed or resolved tickets';
-                header('Location: ' . APP_URL . 'admin/tickets');
+                echo json_encode(['success' => false, 'message' => 'Can only reopen closed or resolved tickets']);
                 exit;
             }
 
-            // Log the reopen action BEFORE reopening
-            $activityLog = new ActivityLog();
-            $activityLog->create([
-                'ticket_id' => $ticketId,
-                'user_id' => $_SESSION['user_id'],
-                'action' => 'ticket_reopened',
-                'description' => 'Ticket #' . $ticket['id'] . ' (' . $ticket['title'] . ') reopened by ' . $_SESSION['user_role'],
-                'old_value' => json_encode(['status' => $ticket['status']]),
-                'new_value' => json_encode(['status' => 'reopened'])
-            ]);
-
             if ($ticketModel->reopen($ticketId)) {
-                $_SESSION['success'] = 'Ticket reopened successfully!';
-            } else {
-                $_SESSION['error'] = 'Failed to reopen ticket';
-            }
+                // Log the reopen action
+                $activityLog = new ActivityLog();
+                $activityLog->create([
+                    'ticket_id' => $ticketId,
+                    'user_id' => $_SESSION['user_id'],
+                    'action' => 'ticket_reopened',
+                    'description' => 'Ticket #' . $ticket['id'] . ' (' . $ticket['title'] . ') reopened by ' . $_SESSION['user_role'],
+                    'old_value' => json_encode(['status' => $ticket['status']]),
+                    'new_value' => json_encode(['status' => 'reopened'])
+                ]);
 
-            header('Location: ' . APP_URL . 'admin/tickets');
+                echo json_encode(['success' => true, 'message' => 'Ticket reopened successfully!']);
+            } else {
+                echo json_encode(['success' => false, 'message' => 'Failed to reopen ticket']);
+            }
             exit;
         }
     }
@@ -1383,7 +1486,12 @@ class AdminController
         }
         
         $topicModel = new HelpTopic();
-        $topics = $topicModel->getAll();
+        $activeGroup = isset($_GET['group']) && in_array($_GET['group'], ['user', 'admin', 'guest'], true) ? $_GET['group'] : 'user';
+        $topics = $topicModel->getAllForGroup($activeGroup);
+        $formSettings = (new TicketFormSettings())->get($activeGroup);
+        $formFields = (new TicketFormField())->getAll($activeGroup);
+        header('Cache-Control: no-store, no-cache, must-revalidate');
+        header('Pragma: no-cache');
         include '../app/views/admin/help-topics.php';
     }
 
@@ -1526,6 +1634,306 @@ class AdminController
             echo json_encode(['success' => true, 'message' => 'Keywords updated successfully']);
         } else {
             echo json_encode(['success' => false, 'message' => 'Failed to update keywords']);
+        }
+        exit;
+    }
+
+    /**
+     * Update help topic predefined subjects (AJAX)
+     * Accepts JSON array of strings: ["Internet is down", "Cannot login"]
+     */
+    public function updateHelpTopicSubjects()
+    {
+        Auth::requirePermission('help_topic.edit');
+        header('Content-Type: application/json');
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+            exit;
+        }
+
+        $topic_id = $_POST['topic_id'] ?? 0;
+        $subjectsJson = trim($_POST['subjects'] ?? '');
+        $group = isset($_POST['group']) && in_array($_POST['group'], ['user', 'admin', 'guest'], true) ? $_POST['group'] : 'user';
+
+        if (!$topic_id) {
+            echo json_encode(['success' => false, 'message' => 'Missing topic ID']);
+            exit;
+        }
+
+        $toStore = $subjectsJson ?: null;
+
+        // Validate JSON format
+        if ($subjectsJson) {
+            $decoded = json_decode($subjectsJson, true);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                echo json_encode(['success' => false, 'message' => 'Invalid JSON format']);
+                exit;
+            }
+
+            // Each entry must be a string
+            if (is_array($decoded)) {
+                foreach ($decoded as $item) {
+                    if (!is_string($item) || trim($item) === '') {
+                        echo json_encode(['success' => false, 'message' => 'Each subject must be a non-empty string']);
+                        exit;
+                    }
+                }
+                if (empty($decoded)) {
+                    $toStore = null;
+                }
+            }
+        }
+
+        $topicModel = new HelpTopic();
+        if ($topicModel->updateSubjects($topic_id, $toStore, $group)) {
+            echo json_encode(['success' => true, 'message' => 'Subjects updated successfully']);
+        } else {
+            echo json_encode(['success' => false, 'message' => 'Failed to update subjects']);
+        }
+        exit;
+    }
+
+    /**
+     * Append subject options to a help topic (AJAX)
+     * Accepts a JSON array of strings; appends (without duplicates) to any existing subjects.
+     */
+    public function addHelpTopicSubjects()
+    {
+        Auth::requirePermission('help_topic.edit');
+        header('Content-Type: application/json');
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+            exit;
+        }
+
+        $topic_id = $_POST['topic_id'] ?? 0;
+        $subjectsJson = trim($_POST['subjects'] ?? '');
+        $group = isset($_POST['group']) && in_array($_POST['group'], ['user', 'admin', 'guest'], true) ? $_POST['group'] : 'user';
+
+        if (!$topic_id) {
+            echo json_encode(['success' => false, 'message' => 'Missing topic ID']);
+            exit;
+        }
+
+        $newSubjects = [];
+        if ($subjectsJson) {
+            $decoded = json_decode($subjectsJson, true);
+            if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
+                echo json_encode(['success' => false, 'message' => 'Invalid subjects format']);
+                exit;
+            }
+            foreach ($decoded as $item) {
+                $item = trim((string)$item);
+                if ($item !== '') {
+                    $newSubjects[] = $item;
+                }
+            }
+        }
+
+        if (empty($newSubjects)) {
+            echo json_encode(['success' => false, 'message' => 'Please enter at least one subject']);
+            exit;
+        }
+
+        $topicModel = new HelpTopic();
+        $topic = $topicModel->getById($topic_id);
+        $existingRaw = $topicModel->getSubjectsForGroup($topic_id, $group);
+        $existing = $existingRaw !== null ? json_decode($existingRaw, true) : [];
+        if (!is_array($existing)) {
+            $existing = [];
+        }
+
+        $added = 0;
+        foreach ($newSubjects as $s) {
+            if (!in_array($s, $existing, true)) {
+                $existing[] = $s;
+                $added++;
+            }
+        }
+        if ($added === 0) {
+            echo json_encode(['success' => true, 'message' => 'All subjects already exist']);
+            exit;
+        }
+
+        if ($topicModel->updateSubjects($topic_id, json_encode($existing), $group)) {
+            echo json_encode(['success' => true, 'message' => $added . ' subject(s) added to "' . ($topic['name'] ?? 'topic') . '"']);
+        } else {
+            echo json_encode(['success' => false, 'message' => 'Failed to save subjects']);
+        }
+        exit;
+    }
+
+    /**
+     * Remove a single subject option from a help topic (AJAX)
+     */
+    public function removeHelpTopicSubject()
+    {
+        Auth::requirePermission('help_topic.edit');
+        header('Content-Type: application/json');
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+            exit;
+        }
+
+        $topic_id = $_POST['topic_id'] ?? 0;
+        $subject = trim((string)($_POST['subject'] ?? ''));
+        $group = isset($_POST['group']) && in_array($_POST['group'], ['user', 'admin', 'guest'], true) ? $_POST['group'] : 'user';
+
+        if (!$topic_id || $subject === '') {
+            echo json_encode(['success' => false, 'message' => 'Missing topic or subject']);
+            exit;
+        }
+
+        $topicModel = new HelpTopic();
+        $topic = $topicModel->getById($topic_id);
+        $existingRaw = $topicModel->getSubjectsForGroup($topic_id, $group);
+        $existing = $existingRaw !== null ? json_decode($existingRaw, true) : [];
+        if (!is_array($existing)) {
+            $existing = [];
+        }
+
+        $filtered = array_values(array_filter($existing, function ($s) use ($subject) {
+            return (string)$s !== $subject;
+        }));
+
+        if (count($filtered) === count($existing)) {
+            echo json_encode(['success' => false, 'message' => 'Subject not found on this topic']);
+            exit;
+        }
+
+        if ($topicModel->updateSubjects($topic_id, empty($filtered) ? null : json_encode($filtered), $group)) {
+            echo json_encode([
+                'success' => true,
+                'message' => empty($filtered)
+                    ? 'All subjects removed from "' . ($topic['name'] ?? 'topic') . '"'
+                    : 'Subject removed from "' . ($topic['name'] ?? 'topic') . '"',
+                'remaining' => $filtered,
+                'cleared' => empty($filtered)
+            ]);
+        } else {
+            echo json_encode(['success' => false, 'message' => 'Failed to remove subject']);
+        }
+        exit;
+    }
+
+    /**
+     * Update ticket form settings (AJAX)
+     */
+    public function updateTicketFormSettings()
+    {
+        Auth::requirePermission('help_topic.edit');
+        header('Content-Type: application/json');
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+            exit;
+        }
+
+        $subject_type = $_POST['subject_type'] ?? 'text';
+        if (!in_array($subject_type, ['text', 'select'], true)) {
+            $subject_type = 'text';
+        }
+
+        $group = isset($_POST['group']) && in_array($_POST['group'], ['user', 'admin', 'guest'], true) ? $_POST['group'] : 'user';
+
+        $data = [
+            'subject_type' => $subject_type,
+            'show_phone' => isset($_POST['show_phone']) ? 1 : 0,
+            'show_ext' => isset($_POST['show_ext']) ? 1 : 0,
+            'show_student_id' => isset($_POST['show_student_id']) ? 1 : 0,
+            'show_vodafone' => isset($_POST['show_vodafone']) ? 1 : 0,
+            'show_attachments' => isset($_POST['show_attachments']) ? 1 : 0,
+            'show_priority' => isset($_POST['show_priority']) ? 1 : 0
+        ];
+
+        $settingsModel = new TicketFormSettings();
+        if ($settingsModel->update($data, $group)) {
+            echo json_encode(['success' => true, 'message' => 'Ticket form settings saved successfully']);
+        } else {
+            echo json_encode(['success' => false, 'message' => 'Failed to save settings']);
+        }
+        exit;
+    }
+
+    /**
+     * Save a custom form field (insert or update) — AJAX
+     */
+    public function saveTicketFormField()
+    {
+        Auth::requirePermission('help_topic.edit');
+        header('Content-Type: application/json');
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+            exit;
+        }
+
+        $label = trim($_POST['label'] ?? '');
+        $field_type = $_POST['field_type'] ?? 'text';
+
+        if ($label === '') {
+            echo json_encode(['success' => false, 'message' => 'Label is required']);
+            exit;
+        }
+        if (!in_array($field_type, TicketFormField::allowedTypes(), true)) {
+            echo json_encode(['success' => false, 'message' => 'Invalid field type']);
+            exit;
+        }
+
+        $id = (int)($_POST['id'] ?? 0);
+        $options_raw = trim($_POST['options'] ?? '');
+        if ($field_type === 'select' && $options_raw === '') {
+            echo json_encode(['success' => false, 'message' => 'Select fields need options (one per line)']);
+            exit;
+        }
+
+        $data = [
+            'label' => $label,
+            'field_type' => $field_type,
+            'options' => TicketFormField::parseOptions($options_raw),
+            'is_required' => isset($_POST['is_required']) ? 1 : 0,
+            'sort_order' => (int)($_POST['sort_order'] ?? 0),
+            'is_active' => isset($_POST['is_active']) ? 1 : 0
+        ];
+
+        $group = isset($_POST['group']) && in_array($_POST['group'], ['user', 'admin', 'guest'], true) ? $_POST['group'] : 'user';
+
+        $fieldModel = new TicketFormField();
+        if ($fieldModel->save($data, $id ?: null, $group)) {
+            echo json_encode(['success' => true, 'message' => 'Field saved']);
+        } else {
+            echo json_encode(['success' => false, 'message' => 'Failed to save field']);
+        }
+        exit;
+    }
+
+    /**
+     * Delete a custom form field — AJAX
+     */
+    public function deleteTicketFormField()
+    {
+        Auth::requirePermission('help_topic.edit');
+        header('Content-Type: application/json');
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+            exit;
+        }
+
+        $id = (int)($_POST['id'] ?? 0);
+        if (!$id) {
+            echo json_encode(['success' => false, 'message' => 'Missing field ID']);
+            exit;
+        }
+
+        $fieldModel = new TicketFormField();
+        if ($fieldModel->delete($id)) {
+            echo json_encode(['success' => true, 'message' => 'Field deleted']);
+        } else {
+            echo json_encode(['success' => false, 'message' => 'Failed to delete field']);
         }
         exit;
     }
@@ -3145,14 +3553,13 @@ class AdminController
         Auth::requireAdmin();
         header('Content-Type: application/json');
 
-        $hours = (int)($_GET['hours'] ?? 24);
-        if ($hours < 1) $hours = 24;
+        list($startDate, $endDate) = $this->resolveDateRange();
 
         try {
             $trendingModel = new TrendingIssue();
             
-            $trendingTopics = $trendingModel->getTrendingHelpTopics($hours, 20);
-            $trendingSubjects = $trendingModel->getTrendingSubjects($hours, 20);
+            $trendingTopics = $trendingModel->getTrendingHelpTopics($startDate, $endDate, 20);
+            $trendingSubjects = $trendingModel->getTrendingSubjects($startDate, $endDate, 20);
             
             // Calculate summary statistics
             $totalOccurrences = 0;
@@ -3167,15 +3574,17 @@ class AdminController
                 $totalOccurrences += $subject['occurrence_count'] ?? 0;
             }
             
-            // Count unique users from issue_occurrences table
+            // Count unique users from issue_occurrences table within the range
             $database = new Database();
             $db = $database->getConnection();
             $stmt = $db->prepare("
                 SELECT COUNT(DISTINCT user_id) as unique_count
                 FROM issue_occurrences
-                WHERE created_at >= NOW() - INTERVAL ? HOUR
+                WHERE created_at >= :start_date AND created_at < DATE_ADD(:end_date, INTERVAL 1 DAY)
             ");
-            $stmt->execute([$hours]);
+            $stmt->bindParam(':start_date', $startDate);
+            $stmt->bindParam(':end_date', $endDate);
+            $stmt->execute();
             $uniqueUserCount = $stmt->fetch(PDO::FETCH_ASSOC)['unique_count'] ?? 0;
             
             $summary = [
@@ -3205,14 +3614,13 @@ class AdminController
     {
         Auth::requireAdmin();
 
-        $hours = (int)($_GET['hours'] ?? 24);
-        if ($hours < 1) $hours = 24;
+        list($startDate, $endDate) = $this->resolveDateRange();
 
         try {
             $trendingModel = new TrendingIssue();
             
-            $trendingTopics = $trendingModel->getTrendingHelpTopics($hours, 100);
-            $trendingSubjects = $trendingModel->getTrendingSubjects($hours, 100);
+            $trendingTopics = $trendingModel->getTrendingHelpTopics($startDate, $endDate, 100);
+            $trendingSubjects = $trendingModel->getTrendingSubjects($startDate, $endDate, 100);
             
             // Set headers for CSV download
             $filename = 'trending_issues_report_' . date('Y-m-d_His') . '.csv';
@@ -3230,7 +3638,7 @@ class AdminController
             // Write header info
             fputcsv($output, ['Trending Issues Report']);
             fputcsv($output, ['Generated', date('Y-m-d H:i:s')]);
-            fputcsv($output, ['Time Range', "Last {$hours} hours"]);
+            fputcsv($output, ['Time Range', "From {$startDate} to {$endDate}"]);
             fputcsv($output, []);
             
             // Write trending help topics section
