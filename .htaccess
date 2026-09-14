@@ -1,0 +1,19 @@
+# Prevent directory listing and direct access to the application root.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /ticketing_system/
+
+    # Prevent access to hidden files (.git, .env, .htaccess, etc.)
+    RewriteRule "^\." - [F]
+
+    # Block direct access to sensitive application directories
+    # (uploads are served through a PHP download route only)
+    RewriteCond %{REQUEST_URI} !^/ticketing_system/public/
+    RewriteRule ^(app|config|database|vendor|docs|cache|uploads)(/.*)?$ - [F,L]
+
+    # Route everything else through the public front controller
+    RewriteCond %{REQUEST_URI} !^/ticketing_system/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
