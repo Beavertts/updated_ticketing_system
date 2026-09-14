@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Sep 11, 2026 at 12:49 AM
+-- Generation Time: Sep 14, 2026 at 02:13 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -49,24 +49,24 @@ INSERT INTO `activity_logs` (`id`, `ticket_id`, `user_id`, `ip_address`, `action
 (3, NULL, 1, '::1', 'merge_tickets', 'Linked 1 ticket(s) with parent ticket ID: 2', NULL, NULL, '2026-07-20 05:27:29'),
 (4, NULL, 1, '::1', 'ticket_closed', 'Ticket #TKT-20260720-0307 (easy) closed by agent/admin', 'open', 'closed', '2026-07-20 05:28:17'),
 (5, NULL, 1, '::1', 'ticket_closed', 'Merged ticket #TKT-20260720-0001 closed automatically with parent ticket', 'open', 'closed', '2026-07-20 05:28:17'),
-(6, NULL, 5, 'Unknown', 'email_ticket_created', 'Ticket created from inbound email (ama.mensah@gmail.com)', NULL, 'TKT-20260720-5878', '2026-07-20 06:03:41'),
-(7, NULL, 5, 'Unknown', 'email_ticket_created', 'Ticket created from inbound email (ama.mensah@gmail.com)', NULL, 'TKT-20260720-3315', '2026-07-20 06:03:41'),
+(6, NULL, NULL, 'Unknown', 'email_ticket_created', 'Ticket created from inbound email (ama.mensah@gmail.com)', NULL, 'TKT-20260720-5878', '2026-07-20 06:03:41'),
+(7, NULL, NULL, 'Unknown', 'email_ticket_created', 'Ticket created from inbound email (ama.mensah@gmail.com)', NULL, 'TKT-20260720-3315', '2026-07-20 06:03:41'),
 (8, NULL, 1, '::1', 'session_timeout', 'User session expired due to 50 minutes of inactivity', 'Last activity: 2026-07-20 11:19:20', 'Logged out at: 2026-07-20 12:09:18', '2026-07-20 12:09:18'),
 (9, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-07-20 12:09:21'),
 (10, NULL, 1, '::1', 'session_timeout', 'User session expired due to 148 minutes of inactivity', 'Last activity: 2026-07-20 12:09:27', 'Logged out at: 2026-07-20 14:36:58', '2026-07-20 14:36:58'),
 (11, NULL, 1, '197.251.240.33', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-07-20 14:53:23'),
-(12, NULL, 6, '197.251.240.33', 'email_ticket_created', 'Ticket created from inbound email (student.test@gmail.com)', NULL, 'TKT-20260720-3332', '2026-07-20 15:06:19'),
-(13, 6, 7, '35.212.57.51', 'email_ticket_created', 'Ticket created from inbound email (unknown)', NULL, 'TKT-20260720-8271', '2026-07-20 15:11:11'),
+(12, NULL, NULL, '197.251.240.33', 'email_ticket_created', 'Ticket created from inbound email (student.test@gmail.com)', NULL, 'TKT-20260720-3332', '2026-07-20 15:06:19'),
+(13, NULL, NULL, '35.212.57.51', 'email_ticket_created', 'Ticket created from inbound email (unknown)', NULL, 'TKT-20260720-8271', '2026-07-20 15:11:11'),
 (14, NULL, 1, '102.176.75.93', 'session_timeout', 'User session expired due to 261 minutes of inactivity', 'Last activity: 2026-07-20 15:38:33', 'Logged out at: 2026-07-20 19:59:23', '2026-07-20 19:59:23'),
 (15, NULL, 1, '102.176.75.93', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-07-20 20:00:14'),
 (16, NULL, 1, '102.176.75.93', 'ticket_deleted', 'Ticket #5 (Cannot access student portal) deleted by admin', '{\"id\":\"5\",\"number\":\"TKT-20260720-3332\",\"title\":\"Cannot access student portal\"}', NULL, '2026-07-20 20:00:39'),
 (17, NULL, 1, '102.176.75.93', 'ticket_deleted', 'Ticket #3 (Portal password reset needed) deleted by admin', '{\"id\":\"3\",\"number\":\"TKT-20260720-5878\",\"title\":\"Portal password reset needed\"}', NULL, '2026-07-20 20:00:39'),
 (18, NULL, 1, '102.176.75.93', 'ticket_deleted', 'Ticket #4 (Cannot print on campus) deleted by admin', '{\"id\":\"4\",\"number\":\"TKT-20260720-3315\",\"title\":\"Cannot print on campus\"}', NULL, '2026-07-20 20:00:39'),
 (19, NULL, 1, '102.176.75.93', 'ticket_deleted', 'Ticket #2 (easy) deleted by admin', '{\"id\":\"2\",\"number\":\"TKT-20260720-0307\",\"title\":\"easy\"}', NULL, '2026-07-20 20:00:39'),
-(20, 7, 6, '102.176.75.93', 'email_ticket_created', 'Ticket created from inbound email (student.test@gmail.com)', NULL, 'TKT-20260720-5438', '2026-07-20 20:07:39'),
-(21, 8, 8, '35.212.50.152', 'email_ticket_created', 'Ticket created from inbound email (bob@sandboxbe02481bd57c40a89058e06353cef897.mailgun.org)', NULL, 'TKT-20260720-6103', '2026-07-20 20:33:33'),
+(20, NULL, NULL, '102.176.75.93', 'email_ticket_created', 'Ticket created from inbound email (student.test@gmail.com)', NULL, 'TKT-20260720-5438', '2026-07-20 20:07:39'),
+(21, NULL, NULL, '35.212.50.152', 'email_ticket_created', 'Ticket created from inbound email (bob@sandboxbe02481bd57c40a89058e06353cef897.mailgun.org)', NULL, 'TKT-20260720-6103', '2026-07-20 20:33:33'),
 (22, NULL, 1, '197.251.240.245', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-07-21 11:29:41'),
-(23, 9, 9, '35.212.235.4', 'email_ticket_created', 'Ticket created from inbound email (bob@tick.ced.com)', NULL, 'TKT-20260721-4356', '2026-07-21 11:34:27'),
+(23, NULL, NULL, '35.212.235.4', 'email_ticket_created', 'Ticket created from inbound email (bob@tick.ced.com)', NULL, 'TKT-20260721-4356', '2026-07-21 11:34:27'),
 (24, NULL, 1, '197.251.240.245', 'session_timeout', 'User session expired due to 17 minutes of inactivity', 'Last activity: 2026-07-21 12:15:34', 'Logged out at: 2026-07-21 12:33:01', '2026-07-21 12:33:01'),
 (25, NULL, 1, '197.251.240.245', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-07-21 12:33:06'),
 (26, NULL, 1, '132.145.25.111', 'session_timeout', 'User session expired due to 98 minutes of inactivity', 'Last activity: 2026-07-21 12:53:16', 'Logged out at: 2026-07-21 14:31:33', '2026-07-21 14:31:33'),
@@ -85,7 +85,137 @@ INSERT INTO `activity_logs` (`id`, `ticket_id`, `user_id`, `ip_address`, `action
 (39, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-10 22:32:27'),
 (40, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-10 22:33:31'),
 (41, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-10 22:35:04'),
-(42, 9, 1, '::1', 'ticket_closed', 'Ticket #TKT-20260721-4356 (Sample POST request) closed by agent/admin', 'in_progress', 'closed', '2026-09-10 22:37:05');
+(42, NULL, 1, '::1', 'ticket_closed', 'Ticket #TKT-20260721-4356 (Sample POST request) closed by agent/admin', 'in_progress', 'closed', '2026-09-10 22:37:05'),
+(43, NULL, 1, '::1', 'session_timeout', 'User session expired due to 18 minutes of inactivity', 'Last activity: 2026-09-10 22:44:15', 'Logged out at: 2026-09-10 23:02:06', '2026-09-10 23:02:06'),
+(44, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-10 23:09:24'),
+(45, NULL, 1, '::1', 'session_timeout', 'User session expired due to 606 minutes of inactivity', 'Last activity: 2026-09-10 23:10:36', 'Logged out at: 2026-09-11 09:16:06', '2026-09-11 09:16:06'),
+(46, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-11 09:16:09'),
+(47, NULL, 1, '::1', 'session_timeout', 'User session expired due to 17 minutes of inactivity', 'Last activity: 2026-09-11 09:18:16', 'Logged out at: 2026-09-11 09:35:20', '2026-09-11 09:35:20'),
+(48, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-11 09:35:23'),
+(49, NULL, 1, '::1', 'session_timeout', 'User session expired due to 81 minutes of inactivity', 'Last activity: 2026-09-11 10:02:48', 'Logged out at: 2026-09-11 11:23:43', '2026-09-11 11:23:43'),
+(50, NULL, NULL, '::1', 'login_success', 'User john@example.com logged in successfully', NULL, 'IP: ::1', '2026-09-11 11:47:59'),
+(51, NULL, 11, '::1', 'password_reset', 'Password reset completed via email link', NULL, NULL, '2026-09-11 11:55:59'),
+(52, NULL, 11, '::1', 'login_success', 'User senatorzak@gmail.com logged in successfully', NULL, 'IP: ::1', '2026-09-11 11:56:13'),
+(53, NULL, 11, '::1', 'logout', 'User logged out', NULL, 'IP: ::1', '2026-09-11 11:57:06'),
+(54, NULL, 11, '::1', 'password_reset', 'Password reset completed via email link', NULL, NULL, '2026-09-11 12:05:48'),
+(55, NULL, 11, '::1', 'login_success', 'User senatorzak@gmail.com logged in successfully', NULL, 'IP: ::1', '2026-09-11 12:05:52'),
+(56, NULL, 11, '::1', 'logout', 'User logged out', NULL, 'IP: ::1', '2026-09-11 12:07:08'),
+(57, NULL, 11, '::1', 'password_reset', 'Password reset completed via email link', NULL, NULL, '2026-09-11 12:08:46'),
+(58, NULL, 11, '::1', 'password_reset', 'Password reset completed via email link', NULL, NULL, '2026-09-11 12:23:32'),
+(59, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-12 20:13:35'),
+(60, NULL, 11, '::1', 'password_reset', 'Password reset completed via email link', NULL, NULL, '2026-09-12 20:17:41'),
+(61, NULL, 11, '::1', 'login_success', 'User senatorzak@gmail.com logged in successfully', NULL, 'IP: ::1', '2026-09-12 20:17:48'),
+(62, NULL, 11, '::1', 'logout', 'User logged out', NULL, 'IP: ::1', '2026-09-12 20:18:13'),
+(63, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-12 20:18:21'),
+(64, NULL, 1, '::1', 'logout', 'User logged out', NULL, 'IP: ::1', '2026-09-12 20:23:04'),
+(65, NULL, 11, '::1', 'login_success', 'User senatorzak@gmail.com logged in successfully', NULL, 'IP: ::1', '2026-09-12 20:23:09'),
+(66, NULL, 11, '::1', 'logout', 'User logged out', NULL, 'IP: ::1', '2026-09-12 20:26:33'),
+(67, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-12 20:26:37'),
+(68, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-12 20:40:43'),
+(69, NULL, 1, '::1', 'session_timeout', 'User session expired due to 933 minutes of inactivity', 'Last activity: 2026-09-12 20:57:45', 'Logged out at: 2026-09-13 12:30:34', '2026-09-13 12:30:34'),
+(70, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-13 14:06:27'),
+(71, NULL, 1, '::1', 'create_trending_rule', 'Created trending escalation rule: Account Access', NULL, NULL, '2026-09-13 14:33:56'),
+(72, NULL, 1, '::1', 'create_trending_rule', 'Created trending escalation rule: Invalid login', NULL, NULL, '2026-09-13 14:34:26'),
+(74, NULL, 1, '::1', 'ticket_deleted', 'Ticket #25 (Invalid login) deleted by admin', '{\"id\":\"25\",\"number\":\"TKT-20260913-51156A9F\",\"title\":\"Invalid login\"}', NULL, '2026-09-13 14:56:44'),
+(75, NULL, 1, '::1', 'ticket_deleted', 'Ticket #24 (Invalid login) deleted by admin', '{\"id\":\"24\",\"number\":\"TKT-20260913-A0D20E88\",\"title\":\"Invalid login\"}', NULL, '2026-09-13 14:56:44'),
+(76, NULL, 1, '::1', 'ticket_deleted', 'Ticket #23 (Can\'t login) deleted by admin', '{\"id\":\"23\",\"number\":\"TKT-20260913-8D00F616\",\"title\":\"Can\'t login\"}', NULL, '2026-09-13 14:56:44'),
+(77, NULL, 1, '::1', 'ticket_deleted', 'Ticket #22 (Can\'t login) deleted by admin', '{\"id\":\"22\",\"number\":\"TKT-20260913-DE69D1B9\",\"title\":\"Can\'t login\"}', NULL, '2026-09-13 14:56:44'),
+(78, NULL, 1, '::1', 'ticket_deleted', 'Ticket #21 (Can\'t login) deleted by admin', '{\"id\":\"21\",\"number\":\"TKT-20260913-85DAB832\",\"title\":\"Can\'t login\"}', NULL, '2026-09-13 14:56:44'),
+(79, NULL, 1, '::1', 'ticket_deleted', 'Ticket #20 (Can\'t login) deleted by admin', '{\"id\":\"20\",\"number\":\"TKT-20260913-ED2BB02A\",\"title\":\"Can\'t login\"}', NULL, '2026-09-13 14:56:44'),
+(80, NULL, 1, '::1', 'ticket_deleted', 'Ticket #19 (Can\'t login) deleted by admin', '{\"id\":\"19\",\"number\":\"TKT-20260913-3C670B8E\",\"title\":\"Can\'t login\"}', NULL, '2026-09-13 14:56:44'),
+(81, NULL, 1, '::1', 'ticket_deleted', 'Ticket #18 (erfewrteweterwewt) deleted by admin', '{\"id\":\"18\",\"number\":\"TKT-20260912-0D974BC0\",\"title\":\"erfewrteweterwewt\"}', NULL, '2026-09-13 14:56:44'),
+(82, NULL, 1, '::1', 'ticket_deleted', 'Ticket #17 (asdfjjj) deleted by admin', '{\"id\":\"17\",\"number\":\"TKT-20260911-A59D089A\",\"title\":\"asdfjjj\"}', NULL, '2026-09-13 14:56:44'),
+(83, NULL, 1, '::1', 'ticket_deleted', 'Ticket #16 (tivkrty ) deleted by admin', '{\"id\":\"16\",\"number\":\"TKT-20260911-951084B4\",\"title\":\"tivkrty \"}', NULL, '2026-09-13 14:56:44'),
+(84, NULL, 1, '::1', 'ticket_deleted', 'Ticket #15 (Hioo`) deleted by admin', '{\"id\":\"15\",\"number\":\"TKT-20260911-0199\",\"title\":\"Hioo`\"}', NULL, '2026-09-13 14:56:54'),
+(85, NULL, 1, '::1', 'ticket_deleted', 'Ticket #14 (Hi) deleted by admin', '{\"id\":\"14\",\"number\":\"TKT-20260911-6888\",\"title\":\"Hi\"}', NULL, '2026-09-13 14:56:54'),
+(86, NULL, 1, '::1', 'ticket_deleted', 'Ticket #13 (jkl;k) deleted by admin', '{\"id\":\"13\",\"number\":\"TKT-20260911-3796\",\"title\":\"jkl;k\"}', NULL, '2026-09-13 14:56:54'),
+(87, NULL, 1, '::1', 'ticket_deleted', 'Ticket #12 (kjfdgdfgs) deleted by admin', '{\"id\":\"12\",\"number\":\"TKT-20260911-6129\",\"title\":\"kjfdgdfgs\"}', NULL, '2026-09-13 14:56:54'),
+(88, NULL, 1, '::1', 'ticket_deleted', 'Ticket #11 (new issue) deleted by admin', '{\"id\":\"11\",\"number\":\"TKT-20260911-1845\",\"title\":\"new issue\"}', NULL, '2026-09-13 14:56:54'),
+(89, NULL, 1, '::1', 'ticket_deleted', 'Ticket #10 (qwertyuio) deleted by admin', '{\"id\":\"10\",\"number\":\"TKT-20260911-3825\",\"title\":\"qwertyuio\"}', NULL, '2026-09-13 14:56:54'),
+(90, NULL, 1, '::1', 'ticket_deleted', 'Ticket #9 (Sample POST request) deleted by admin', '{\"id\":\"9\",\"number\":\"TKT-20260721-4356\",\"title\":\"Sample POST request\"}', NULL, '2026-09-13 14:56:54'),
+(91, NULL, 1, '::1', 'ticket_deleted', 'Ticket #8 (Sample POST request) deleted by admin', '{\"id\":\"8\",\"number\":\"TKT-20260720-6103\",\"title\":\"Sample POST request\"}', NULL, '2026-09-13 14:56:54'),
+(92, NULL, 1, '::1', 'ticket_deleted', 'Ticket #7 (Cannot access student portal) deleted by admin', '{\"id\":\"7\",\"number\":\"TKT-20260720-5438\",\"title\":\"Cannot access student portal\"}', NULL, '2026-09-13 14:56:54'),
+(93, NULL, 1, '::1', 'ticket_deleted', 'Ticket #6 ((No subject)) deleted by admin', '{\"id\":\"6\",\"number\":\"TKT-20260720-8271\",\"title\":\"(No subject)\"}', NULL, '2026-09-13 14:56:54'),
+(94, NULL, NULL, '::1', 'trending_batch_escalation', 'Trending threshold reached: 6 tickets auto-escalated to high. Reason: Help topic reported 5 times in 24 hours (threshold: 5)', NULL, NULL, '2026-09-13 15:02:30'),
+(95, NULL, 1, '::1', 'session_timeout', 'User session expired due to 68 minutes of inactivity', 'Last activity: 2026-09-13 15:05:54', 'Logged out at: 2026-09-13 16:13:35', '2026-09-13 16:13:35'),
+(96, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-13 16:13:38'),
+(97, NULL, NULL, '::1', 'password_reset', 'Password reset completed via email link', NULL, NULL, '2026-09-13 16:29:16'),
+(98, NULL, NULL, '::1', 'login_success', 'User mesutozil@knust.edu.gh logged in successfully', NULL, 'IP: ::1', '2026-09-13 16:29:27'),
+(99, NULL, NULL, '::1', 'logout', 'User logged out', NULL, 'IP: ::1', '2026-09-13 16:31:44'),
+(100, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-13 16:31:49'),
+(101, NULL, 1, '::1', 'logout', 'User logged out', NULL, 'IP: ::1', '2026-09-13 16:32:21'),
+(102, NULL, NULL, '::1', 'login_failed', 'Failed login attempt for email: mesutozil@gmail.com', NULL, 'IP: ::1', '2026-09-13 16:32:33'),
+(103, NULL, NULL, '::1', 'login_success', 'User mesutozil@knust.edu.gh logged in successfully', NULL, 'IP: ::1', '2026-09-13 16:32:55'),
+(104, NULL, 1, '::1', 'session_timeout', 'User session expired due to 32 minutes of inactivity', 'Last activity: 2026-09-13 16:28:37', 'Logged out at: 2026-09-13 17:00:43', '2026-09-13 17:00:43'),
+(105, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-13 17:00:46'),
+(106, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-13 17:06:37'),
+(107, NULL, 1, '::1', 'session_timeout', 'User session expired due to 16 minutes of inactivity', 'Last activity: 2026-09-13 17:01:48', 'Logged out at: 2026-09-13 17:17:40', '2026-09-13 17:17:40'),
+(108, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-13 17:17:43'),
+(109, 32, 1, '::1', 'ticket_closed', 'Ticket #TKT-20260913-33560446 (Can\'t navigate) closed by agent/admin', 'in_progress', 'closed', '2026-09-13 17:18:29'),
+(110, NULL, NULL, '::1', 'session_timeout', 'User session expired due to 230 minutes of inactivity', 'Last activity: 2026-09-13 16:43:29', 'Logged out at: 2026-09-13 20:33:29', '2026-09-13 20:33:29'),
+(111, NULL, 11, '::1', 'login_success', 'User senatorzak@gmail.com logged in successfully', NULL, 'IP: ::1', '2026-09-13 20:33:36'),
+(112, NULL, 1, '::1', 'session_timeout', 'User session expired due to 186 minutes of inactivity', 'Last activity: 2026-09-13 17:27:52', 'Logged out at: 2026-09-13 20:34:05', '2026-09-13 20:34:05'),
+(113, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-13 20:34:13'),
+(114, NULL, 1, '::1', 'session_timeout', 'User session expired due to 224 minutes of inactivity', 'Last activity: 2026-09-13 17:24:49', 'Logged out at: 2026-09-13 21:09:00', '2026-09-13 21:09:00'),
+(115, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-13 21:10:09'),
+(116, NULL, 1, '::1', 'session_timeout', 'User session expired due to 25 minutes of inactivity', 'Last activity: 2026-09-13 20:54:29', 'Logged out at: 2026-09-13 21:19:19', '2026-09-13 21:19:19'),
+(117, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-13 21:19:22'),
+(118, NULL, 1, '::1', 'session_timeout', 'User session expired due to 17 minutes of inactivity', 'Last activity: 2026-09-13 21:54:08', 'Logged out at: 2026-09-13 22:10:55', '2026-09-13 22:10:55'),
+(119, NULL, 1, '::1', 'login_failed', 'Failed login attempt for email: admin@helpdesk.local', NULL, 'IP: ::1', '2026-09-13 22:11:26'),
+(120, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-13 22:11:39'),
+(121, NULL, 1, '::1', 'session_timeout', 'User session expired due to 44 minutes of inactivity', 'Last activity: 2026-09-13 21:56:34', 'Logged out at: 2026-09-13 22:40:24', '2026-09-13 22:40:24'),
+(122, NULL, 1, '::1', 'login_failed', 'Failed login attempt for email: admin@helpdesk.local', NULL, 'IP: ::1', '2026-09-13 22:40:26'),
+(123, NULL, 1, '::1', 'login_failed', 'Failed login attempt for email: admin@helpdesk.local', NULL, 'IP: ::1', '2026-09-13 22:40:30'),
+(124, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-13 22:41:31'),
+(125, NULL, 21, '::1', 'password_reset', 'Password reset completed via email link', NULL, NULL, '2026-09-13 22:43:22'),
+(126, NULL, 21, '::1', 'login_success', 'User noahloka@gmail.com logged in successfully', NULL, 'IP: ::1', '2026-09-13 22:43:32'),
+(127, NULL, 1, '::1', 'session_timeout', 'User session expired due to 32 minutes of inactivity', 'Last activity: 2026-09-13 22:13:25', 'Logged out at: 2026-09-13 22:45:27', '2026-09-13 22:45:27'),
+(128, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-13 22:45:54'),
+(129, NULL, 21, '::1', 'session_timeout', 'User session expired due to 141 minutes of inactivity', 'Last activity: 2026-09-13 22:43:36', 'Logged out at: 2026-09-14 01:04:51', '2026-09-14 01:04:51'),
+(130, NULL, 11, '::1', 'login_success', 'User senatorzak@gmail.com logged in successfully', NULL, 'IP: ::1', '2026-09-14 01:05:04'),
+(131, NULL, 1, '::1', 'session_timeout', 'User session expired due to 144 minutes of inactivity', 'Last activity: 2026-09-13 22:41:35', 'Logged out at: 2026-09-14 01:06:01', '2026-09-14 01:06:01'),
+(132, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 01:06:03'),
+(133, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 01:18:50'),
+(134, NULL, 1, '::1', 'session_timeout', 'User session expired due to 24 minutes of inactivity', 'Last activity: 2026-09-14 01:06:07', 'Logged out at: 2026-09-14 01:30:15', '2026-09-14 01:30:15'),
+(135, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 01:30:18'),
+(136, NULL, 1, '::1', 'session_timeout', 'User session expired due to 409 minutes of inactivity', 'Last activity: 2026-09-14 01:30:42', 'Logged out at: 2026-09-14 08:19:36', '2026-09-14 08:19:36'),
+(137, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 08:19:39'),
+(138, NULL, 11, '::1', 'session_timeout', 'User session expired due to 461 minutes of inactivity', 'Last activity: 2026-09-14 01:05:42', 'Logged out at: 2026-09-14 08:46:22', '2026-09-14 08:46:22'),
+(139, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 08:57:24'),
+(140, NULL, 1, '::1', 'session_timeout', 'User session expired due to 474 minutes of inactivity', 'Last activity: 2026-09-14 01:29:04', 'Logged out at: 2026-09-14 09:22:47', '2026-09-14 09:22:47'),
+(141, NULL, 1, '::1', 'login_failed', 'Failed login attempt for email: admin@helpdesk.local', NULL, 'IP: ::1', '2026-09-14 09:25:28'),
+(142, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 09:27:49'),
+(143, NULL, 1, '::1', 'session_timeout', 'User session expired due to 25 minutes of inactivity', 'Last activity: 2026-09-14 09:07:37', 'Logged out at: 2026-09-14 09:32:33', '2026-09-14 09:32:33'),
+(144, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 09:32:40'),
+(145, 32, 1, '::1', 'ticket_reopened', 'Ticket #32 (Can\'t navigate) reopened by admin', '{\"status\":\"closed\"}', '{\"status\":\"reopened\"}', '2026-09-14 09:33:24'),
+(146, 32, 1, '::1', 'ticket_reopened', 'Ticket #32 (Can\'t navigate) reopened by admin', '{\"status\":\"closed\"}', '{\"status\":\"reopened\"}', '2026-09-14 09:33:41'),
+(147, 32, 1, '::1', 'ticket_reopened', 'Ticket #32 (Can\'t navigate) reopened by admin', '{\"status\":\"closed\"}', '{\"status\":\"reopened\"}', '2026-09-14 09:43:25'),
+(148, NULL, 1, '::1', 'session_timeout', 'User session expired due to 24 minutes of inactivity', 'Last activity: 2026-09-14 09:36:53', 'Logged out at: 2026-09-14 10:00:28', '2026-09-14 10:00:28'),
+(149, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 10:00:33'),
+(150, NULL, 1, '::1', 'session_timeout', 'User session expired due to 17 minutes of inactivity', 'Last activity: 2026-09-14 09:59:47', 'Logged out at: 2026-09-14 10:16:23', '2026-09-14 10:16:23'),
+(151, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 10:17:26'),
+(152, NULL, 1, '::1', 'session_timeout', 'User session expired due to 21 minutes of inactivity', 'Last activity: 2026-09-14 10:00:57', 'Logged out at: 2026-09-14 10:22:18', '2026-09-14 10:22:18'),
+(153, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 10:22:27'),
+(154, 32, 1, '::1', 'ticket_closed', 'Ticket #TKT-20260913-33560446 (Can\'t navigate) closed by agent/admin', 'reopened', 'closed', '2026-09-14 10:22:54'),
+(155, NULL, 1, '::1', 'session_timeout', 'User session expired due to 24 minutes of inactivity', 'Last activity: 2026-09-14 10:23:06', 'Logged out at: 2026-09-14 10:47:35', '2026-09-14 10:47:35'),
+(156, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 10:47:40'),
+(157, NULL, 1, '::1', 'session_timeout', 'User session expired due to 37 minutes of inactivity', 'Last activity: 2026-09-14 10:19:16', 'Logged out at: 2026-09-14 10:56:27', '2026-09-14 10:56:27'),
+(158, NULL, 1, '::1', 'login_failed', 'Failed login attempt for email: admin@helpdesk.local', NULL, 'IP: ::1', '2026-09-14 10:57:24'),
+(159, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 11:01:51'),
+(160, NULL, 1, '::1', 'session_timeout', 'User session expired due to 20 minutes of inactivity', 'Last activity: 2026-09-14 10:47:43', 'Logged out at: 2026-09-14 11:07:48', '2026-09-14 11:07:49'),
+(161, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 11:07:54'),
+(162, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 11:16:06'),
+(163, NULL, 1, '::1', 'logout', 'User logged out', NULL, 'IP: ::1', '2026-09-14 11:18:20'),
+(164, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 11:18:23'),
+(165, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 11:23:22'),
+(166, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 11:30:57'),
+(167, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 11:36:53'),
+(168, NULL, 1, '::1', 'logout', 'User logged out', NULL, 'IP: ::1', '2026-09-14 11:42:30'),
+(169, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 11:42:36'),
+(170, NULL, 1, '::1', 'password_reset_link_sent', 'Password reset link sent to senatorzak@gmail.com', NULL, NULL, '2026-09-14 11:43:06'),
+(171, NULL, 11, '::1', 'login_success', 'User senatorzak@gmail.com logged in successfully', NULL, 'IP: ::1', '2026-09-14 11:48:25'),
+(172, NULL, 1, '::1', 'session_timeout', 'User session expired due to 18 minutes of inactivity', 'Last activity: 2026-09-14 11:51:14', 'Logged out at: 2026-09-14 12:09:14', '2026-09-14 12:09:14'),
+(173, NULL, 1, '::1', 'login_success', 'User admin@helpdesk.local logged in successfully', NULL, 'IP: ::1', '2026-09-14 12:09:26');
 
 -- --------------------------------------------------------
 
@@ -170,7 +300,7 @@ CREATE TABLE `canned_responses` (
 --
 
 INSERT INTO `canned_responses` (`id`, `title`, `content`, `category`, `department_id`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES
-(1, 'Greeting', 'Hello, thank you for contacting support. We are looking into your request.', 'General', 1, 1, 1, '2026-07-20 03:50:19', '2026-09-10 22:42:54');
+(1, 'Greeting', 'Hello, thank you for contacting support. We are looking into your request.', 'General', 1, 1, 1, '2026-07-20 03:50:19', '2026-09-13 20:36:15');
 
 -- --------------------------------------------------------
 
@@ -276,7 +406,7 @@ CREATE TABLE `email_settings` (
 --
 
 INSERT INTO `email_settings` (`id`, `provider_name`, `smtp_host`, `smtp_port`, `smtp_username`, `smtp_password`, `smtp_encryption`, `from_email`, `from_name`, `reply_to_email`, `reply_to_name`, `is_active`, `test_mode`, `created_at`, `updated_at`) VALUES
-(1, 'MailHog', 'localhost', 1025, 'noreply@helpdesk.local', '', 'tls', 'support@helpdesk.local', 'Helpdesk Support', 'support@helpdesk.local', 'Helpdesk Support', 1, 1, '2026-07-20 03:50:19', '2026-07-20 04:16:21');
+(1, 'MailHog', 'localhost', 1025, '', '', 'none', 'support@helpdesk.local', 'Helpdesk Support', 'support@helpdesk.local', 'Helpdesk Support', 1, 1, '2026-07-20 03:50:19', '2026-09-11 09:40:35');
 
 -- --------------------------------------------------------
 
@@ -305,10 +435,10 @@ CREATE TABLE `guest_tickets` (
 --
 
 INSERT INTO `guest_tickets` (`id`, `ticket_id`, `email`, `fullname`, `phone`, `ext`, `student_id`, `vodafone`, `category`, `title`, `description`, `priority`, `created_at`) VALUES
-(6, 6, '', '', NULL, NULL, NULL, NULL, 'General', '(No subject)', '(No message body)', 'medium', '2026-07-20 15:11:11'),
-(7, 7, 'student.test@gmail.com', 'Test Student', NULL, NULL, NULL, NULL, 'General', 'Cannot access student portal', 'Hello helpdesk,\n\nI cannot log into the portal. Please assist.\n\nThanks', 'medium', '2026-07-20 20:07:39'),
-(8, 8, 'bob@sandboxbe02481bd57c40a89058e06353cef897.mailgun.org', 'Bob', NULL, NULL, NULL, NULL, 'General', 'Sample POST request', 'Hi Alice,\n\nThis is Bob.\n\nI also attached a file.\n\nThanks,\nBob\n\nOn 04/26/2013 11:29 AM, Alice wrote:\n> Hi Bob,\n>\n> This is Alice. How are you doing?\n>\n> Thanks,\n> Alice', 'medium', '2026-07-20 20:33:33'),
-(9, 9, 'bob@tick.ced.com', 'Bob', NULL, NULL, NULL, NULL, 'General', 'Sample POST request', 'Hi Alice,\n\nThis is Bob.\n\nI also attached a file.\n\nThanks,\nBob\n\nOn 04/26/2013 11:29 AM, Alice wrote:\n> Hi Bob,\n>\n> This is Alice. How are you doing?\n>\n> Thanks,\n> Alice', 'medium', '2026-07-21 11:34:27');
+(25, 26, 'senatorzak@gmail.com', 'Senator Zak', '', '', '', '', '1', 'Can\'t login', 'Issues logging in to the portal', 'medium', '2026-09-13 14:58:24'),
+(26, 27, 'ankaramessi@gmail.com', 'Ankara Messi', '', '', '', '', '1', 'Login issues', 'I can\'t login', 'medium', '2026-09-13 14:59:03'),
+(29, 30, 'senatorzak@gmail.com', 'Senator Zak', '1234567890', '', '', '', '1', 'Access denied', 'Can\'t login', 'medium', '2026-09-13 15:01:42'),
+(31, 32, 'noahloka@gmail.com', 'Noah Loka', '', '', '', '', '4', 'Can\'t navigate', 'I can\'t seem to scroll', 'medium', '2026-09-13 15:03:55');
 
 -- --------------------------------------------------------
 
@@ -325,6 +455,9 @@ CREATE TABLE `help_topics` (
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `sla_id` int(10) UNSIGNED DEFAULT NULL,
   `keywords` longtext DEFAULT NULL,
+  `subjects` longtext DEFAULT NULL,
+  `subjects_admin` longtext DEFAULT NULL,
+  `subjects_guest` longtext DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -333,13 +466,13 @@ CREATE TABLE `help_topics` (
 -- Dumping data for table `help_topics`
 --
 
-INSERT INTO `help_topics` (`id`, `name`, `description`, `department_id`, `priority`, `is_active`, `sla_id`, `keywords`, `created_at`, `updated_at`) VALUES
-(1, 'Account Access', 'Login, password, and account access issues', 1, 'medium', 1, 2, '[\"login\",\"password\",\"account\"]', '2026-07-20 03:50:19', '2026-07-20 03:50:19'),
-(2, 'Billing Question', 'Invoices, charges, and payment questions', 2, 'medium', 1, 2, '[\"billing\",\"invoice\",\"payment\"]', '2026-07-20 03:50:19', '2026-07-20 03:50:19'),
-(3, 'System Outage', 'Service outage or major technical incident', 3, 'urgent', 1, 4, '[\"outage\",\"down\",\"unavailable\"]', '2026-07-20 03:50:19', '2026-07-20 03:50:19'),
-(4, 'Bug Report', 'Software defects and malfunction reports', 3, 'high', 1, 3, '[\"bug\",\"error\",\"issue\"]', '2026-07-20 03:50:19', '2026-07-20 03:50:19'),
-(5, 'Feature Request', 'Product improvement or new feature idea', 4, 'low', 1, 1, '[\"feature\",\"request\",\"idea\"]', '2026-07-20 03:50:19', '2026-07-20 03:50:19'),
-(6, 'General Support', 'General helpdesk questions', 1, 'medium', 1, 2, '[\"help\",\"support\",\"general\"]', '2026-07-20 03:50:19', '2026-07-20 03:50:19');
+INSERT INTO `help_topics` (`id`, `name`, `description`, `department_id`, `priority`, `is_active`, `sla_id`, `keywords`, `subjects`, `subjects_admin`, `subjects_guest`, `created_at`, `updated_at`) VALUES
+(1, 'Account Access', 'Login, password, and account access issues', 1, 'medium', 1, 2, '[\"login\",\"password\",\"account\"]', '[\"Invalid Login\",\"Access denied\"]', '[\"Invalid Login\",\"Access denied\"]', '[\"Invalid Login\",\"Access denied\"]', '2026-07-20 03:50:19', '2026-09-14 01:25:53'),
+(2, 'Billing Question', 'Invoices, charges, and payment questions', 2, 'medium', 1, 2, '[\"billing\",\"invoice\",\"payment\"]', NULL, NULL, NULL, '2026-07-20 03:50:19', '2026-09-13 21:45:34'),
+(3, 'System Outage', 'Service outage or major technical incident', 3, 'urgent', 1, 4, '[\"outage\",\"down\",\"unavailable\"]', NULL, NULL, NULL, '2026-07-20 03:50:19', '2026-09-13 21:54:09'),
+(4, 'Bug Report', 'Software defects and malfunction reports', 3, 'high', 1, 3, '[\"bug\",\"error\",\"issue\"]', NULL, NULL, NULL, '2026-07-20 03:50:19', '2026-07-20 03:50:19'),
+(5, 'Feature Request', 'Product improvement or new feature idea', 4, 'low', 1, 1, '[\"feature\",\"request\",\"idea\"]', NULL, NULL, NULL, '2026-07-20 03:50:19', '2026-07-20 03:50:19'),
+(6, 'General Support', 'General helpdesk questions', 1, 'medium', 1, 2, '[\"help\",\"support\",\"general\"]', NULL, NULL, NULL, '2026-07-20 03:50:19', '2026-07-20 03:50:19');
 
 -- --------------------------------------------------------
 
@@ -435,6 +568,16 @@ CREATE TABLE `issue_occurrences` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `issue_occurrences`
+--
+
+INSERT INTO `issue_occurrences` (`id`, `ticket_id`, `user_id`, `subject_hash`, `subject_normalized`, `help_topic_id`, `created_at`) VALUES
+(18, 26, 11, '2331a4e6321ce45a65eb79138ed16e1a', 'cant login', 1, '2026-09-13 14:58:24'),
+(19, 27, 17, 'a9a79e2b92e7b95de846ae9543fee9d0', 'login issues', 1, '2026-09-13 14:59:03'),
+(22, 30, 11, '07f66531cbc683b1676b7a4322237280', 'access denied', 1, '2026-09-13 15:01:42'),
+(24, 32, 21, 'dce715516959b8f3356c1710c4dbdbd5', 'cant navigate', 4, '2026-09-13 15:03:55');
+
 -- --------------------------------------------------------
 
 --
@@ -452,6 +595,17 @@ CREATE TABLE `notifications` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `notifications`
+--
+
+INSERT INTO `notifications` (`id`, `user_id`, `type`, `title`, `message`, `related_ticket_id`, `is_read`, `created_at`) VALUES
+(1, 2, 'new_ticket', 'New Ticket #TKT-20260911-3825', 'dededr tyyu created ticket: \"qwertyuio\"', NULL, 0, '2026-09-11 09:17:41'),
+(2, 2, 'new_ticket', 'New Ticket #TKT-20260911-1845', 'dededr tyyu created ticket: \"new issue\"', NULL, 0, '2026-09-11 10:02:48'),
+(3, 2, 'new_ticket', 'New Ticket #TKT-20260911-3796', 'dededr tyyu created ticket: \"jkl;k\"', NULL, 0, '2026-09-11 11:31:31'),
+(4, 2, 'new_ticket', 'New Ticket #TKT-20260911-951084B4', 'Senator Zak created ticket: \"tivkrty \"', NULL, 0, '2026-09-11 12:43:21'),
+(5, 2, 'new_ticket', 'New Ticket #TKT-20260913-33560446', 'Noah Loka created ticket: \"Can\'t navigate\"', 32, 0, '2026-09-13 15:03:55');
+
 -- --------------------------------------------------------
 
 --
@@ -468,6 +622,21 @@ CREATE TABLE `password_reset_tokens` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `password_reset_tokens`
+--
+
+INSERT INTO `password_reset_tokens` (`id`, `user_id`, `token`, `expires_at`, `used_at`, `ip_address`, `created_at`, `updated_at`) VALUES
+(14, 13, 'de2c926a173894c50e3abe5e37eaaf7eb5277f8da8cf321c2186fb74174978ab', '2026-09-14 14:36:48', NULL, '::1', '2026-09-13 14:36:48', '2026-09-13 14:36:48'),
+(15, 13, '435e3cbf40424162314c2c81c0fda978933add79e3d4c2024de0d9f88f5177a7', '2026-09-14 14:37:58', NULL, '::1', '2026-09-13 14:37:58', '2026-09-13 14:37:58'),
+(17, 15, '269dbd06c1501e5686e1363fc5983e0a3e792991a29912db3f5091d3c1e2f39c', '2026-09-14 14:39:26', NULL, '::1', '2026-09-13 14:39:26', '2026-09-13 14:39:26'),
+(18, 16, 'ff3ba3db4aa56c8bc9ae7cc85fe2e2df67bb2fc0d8dfecc63d713c582f6856ad', '2026-09-14 14:55:53', NULL, '::1', '2026-09-13 14:55:53', '2026-09-13 14:55:53'),
+(19, 11, 'af29783603d61cdc56bbe87c5b310236a27d0b3ae84448d39a5dbccbe433cce4', '2026-09-14 14:58:24', NULL, '::1', '2026-09-13 14:58:24', '2026-09-13 14:58:24'),
+(20, 17, 'c47ed68e6cd33c1fe25c58b357200635d4d0188bcc515a6dd31a08ce5f87a122', '2026-09-14 14:59:03', NULL, '::1', '2026-09-13 14:59:03', '2026-09-13 14:59:03'),
+(23, 11, '7343bbde2a9b34deccbba98ec542106979dde3ce7d5238987b280b73323b228e', '2026-09-14 15:01:42', NULL, '::1', '2026-09-13 15:01:42', '2026-09-13 15:01:42'),
+(25, 21, 'e223908e13cb73b63767f0644600dd347de4fc65a8440049c20a07ea9d6f92b1', '2026-09-14 15:03:55', '2026-09-13 22:43:22', '::1', '2026-09-13 15:03:55', '2026-09-13 22:43:22'),
+(26, 11, '3f578c68042511dfa786350037673c56a42d4bab2b244b5a0f7ea4bec60cb6f7', '2026-09-15 11:43:06', NULL, '::1', '2026-09-14 11:43:06', '2026-09-14 11:43:06');
 
 -- --------------------------------------------------------
 
@@ -517,6 +686,14 @@ CREATE TABLE `priority_escalation_rules` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `priority_escalation_rules`
+--
+
+INSERT INTO `priority_escalation_rules` (`id`, `rule_name`, `rule_type`, `help_topic_id`, `keyword`, `occurrence_count`, `time_window_hours`, `escalate_to_priority`, `is_active`, `created_at`, `updated_at`) VALUES
+(1, 'Account Access', 'help_topic', 1, NULL, 5, 24, 'high', 1, '2026-09-13 14:33:56', '2026-09-13 14:33:56'),
+(2, 'Invalid login', 'subject_pattern', NULL, NULL, 5, 24, 'urgent', 1, '2026-09-13 14:34:26', '2026-09-13 14:34:26');
+
 -- --------------------------------------------------------
 
 --
@@ -538,8 +715,7 @@ CREATE TABLE `replies` (
 --
 
 INSERT INTO `replies` (`id`, `ticket_id`, `user_id`, `message`, `is_internal_note`, `created_at`, `updated_at`) VALUES
-(7, 7, 1, 'Hello, thank you for contacting support. We are looking into your request.', 0, '2026-07-20 20:32:08', '2026-07-20 20:32:08'),
-(8, 9, 1, 'Hello, thank you for contacting support. We are looking into your request.', 0, '2026-09-10 22:36:48', '2026-09-10 22:36:48');
+(18, 32, 1, 'hi', 0, '2026-09-13 17:18:20', '2026-09-13 17:18:20');
 
 -- --------------------------------------------------------
 
@@ -643,6 +819,7 @@ CREATE TABLE `tickets` (
   `assigned_to` int(10) UNSIGNED DEFAULT NULL,
   `title` varchar(255) NOT NULL,
   `description` text NOT NULL,
+  `custom_fields` longtext DEFAULT NULL,
   `status` enum('open','in_progress','pending','resolved','closed','reopened') NOT NULL DEFAULT 'open',
   `priority` enum('low','medium','high','urgent') NOT NULL DEFAULT 'medium',
   `category` varchar(150) NOT NULL DEFAULT 'General',
@@ -668,18 +845,67 @@ CREATE TABLE `tickets` (
   `prevent_anonymization` tinyint(1) NOT NULL DEFAULT 0,
   `original_user_data` longtext DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `reopened_count` int(11) NOT NULL DEFAULT 0,
+  `last_reopened_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `tickets`
 --
 
-INSERT INTO `tickets` (`id`, `ticket_number`, `user_id`, `assigned_to`, `title`, `description`, `status`, `priority`, `category`, `ticket_type`, `source`, `email_message_id`, `email_from`, `email_subject`, `department_id`, `sla_id`, `help_topic_id`, `matched_keywords`, `auto_priority`, `escalated_by_trend`, `trend_reason`, `merged_into`, `first_response_at`, `closed_at`, `resolution`, `is_anonymized`, `anonymized_at`, `anonymized_by`, `prevent_anonymization`, `original_user_data`, `created_at`, `updated_at`) VALUES
-(6, 'TKT-20260720-8271', 7, NULL, '(No subject)', '(No message body)', 'open', 'medium', 'General', 'question', 'email', 'mailgun-2edf2958166561c5c08cd228e53bbcdc', '', '(No subject)', NULL, 2, NULL, NULL, 0, 0, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, 0, NULL, '2026-07-20 15:11:11', '2026-07-20 15:11:11'),
-(7, 'TKT-20260720-5438', 6, NULL, 'Cannot access student portal', 'Hello helpdesk,\n\nI cannot log into the portal. Please assist.\n\nThanks', 'in_progress', 'medium', 'General', 'question', 'email', 'sim-73fdbe6c65cacf78ed5be993', 'student.test@gmail.com', 'Cannot access student portal', NULL, 2, NULL, NULL, 0, 0, NULL, NULL, '2026-07-20 20:32:08', NULL, NULL, 0, NULL, NULL, 0, NULL, '2026-07-20 20:07:39', '2026-07-20 20:32:08'),
-(8, 'TKT-20260720-6103', 8, NULL, 'Sample POST request', 'Hi Alice,\n\nThis is Bob.\n\nI also attached a file.\n\nThanks,\nBob\n\nOn 04/26/2013 11:29 AM, Alice wrote:\n> Hi Bob,\n>\n> This is Alice. How are you doing?\n>\n> Thanks,\n> Alice', 'open', 'medium', 'General', 'request', 'email', '<517ACC75.5010709@sandboxbe02481bd57c40a89058e06353cef897.mailgun.org>', 'bob@sandboxbe02481bd57c40a89058e06353cef897.mailgun.org', 'Re: Sample POST request', NULL, 2, NULL, NULL, 0, 0, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, 0, NULL, '2026-07-20 20:33:33', '2026-07-20 20:33:33'),
-(9, 'TKT-20260721-4356', 9, NULL, 'Sample POST request', 'Hi Alice,\n\nThis is Bob.\n\nI also attached a file.\n\nThanks,\nBob\n\nOn 04/26/2013 11:29 AM, Alice wrote:\n> Hi Bob,\n>\n> This is Alice. How are you doing?\n>\n> Thanks,\n> Alice', 'closed', 'medium', 'General', 'request', 'email', '<517ACC75.5010709@tick.ced.com>', 'bob@tick.ced.com', 'Re: Sample POST request', NULL, 2, NULL, NULL, 0, 0, NULL, NULL, '2026-09-10 22:36:48', '2026-09-10 22:37:05', NULL, 0, NULL, NULL, 0, NULL, '2026-07-21 11:34:27', '2026-09-10 22:37:05');
+INSERT INTO `tickets` (`id`, `ticket_number`, `user_id`, `assigned_to`, `title`, `description`, `custom_fields`, `status`, `priority`, `category`, `ticket_type`, `source`, `email_message_id`, `email_from`, `email_subject`, `department_id`, `sla_id`, `help_topic_id`, `matched_keywords`, `auto_priority`, `escalated_by_trend`, `trend_reason`, `merged_into`, `first_response_at`, `closed_at`, `resolution`, `is_anonymized`, `anonymized_at`, `anonymized_by`, `prevent_anonymization`, `original_user_data`, `created_at`, `updated_at`, `reopened_count`, `last_reopened_at`) VALUES
+(26, 'TKT-20260913-6493FF39', 11, NULL, 'Can\'t login', 'Issues logging in to the portal', NULL, 'open', 'high', 'Account Access', 'question', 'web', NULL, NULL, NULL, NULL, 3, NULL, NULL, 0, 1, 'Help topic reported 5 times in 24 hours (threshold: 5)', NULL, NULL, NULL, NULL, 0, NULL, NULL, 0, NULL, '2026-09-13 14:58:24', '2026-09-13 15:02:30', 0, NULL),
+(27, 'TKT-20260913-4BF546F4', 17, NULL, 'Login issues', 'I can\'t login', NULL, 'open', 'high', 'Account Access', 'question', 'web', NULL, NULL, NULL, NULL, 3, NULL, NULL, 0, 1, 'Help topic reported 5 times in 24 hours (threshold: 5)', NULL, NULL, NULL, NULL, 0, NULL, NULL, 0, NULL, '2026-09-13 14:59:03', '2026-09-13 15:02:30', 0, NULL),
+(30, 'TKT-20260913-8AA557B6', 11, NULL, 'Access denied', 'Can\'t login', NULL, 'open', 'high', 'Account Access', 'question', 'web', NULL, NULL, NULL, NULL, 3, NULL, NULL, 0, 1, 'Help topic reported 5 times in 24 hours (threshold: 5)', NULL, NULL, NULL, NULL, 0, NULL, NULL, 0, NULL, '2026-09-13 15:01:42', '2026-09-13 15:02:30', 0, NULL),
+(32, 'TKT-20260913-33560446', 21, NULL, 'Can\'t navigate', 'I can\'t seem to scroll', NULL, 'closed', 'medium', 'Bug Report', 'question', 'web', NULL, NULL, NULL, 3, 2, NULL, NULL, 0, 0, NULL, NULL, '2026-09-13 17:18:20', '2026-09-14 10:22:54', NULL, 0, NULL, NULL, 0, NULL, '2026-09-13 15:03:55', '2026-09-14 10:22:54', 1, '2026-09-14 09:43:25');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ticket_form_fields`
+--
+
+CREATE TABLE `ticket_form_fields` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `field_group` enum('user','admin','guest') NOT NULL DEFAULT 'user',
+  `label` varchar(190) NOT NULL,
+  `field_type` enum('text','textarea','select','number','date','email') NOT NULL DEFAULT 'text',
+  `options` text DEFAULT NULL,
+  `is_required` tinyint(1) NOT NULL DEFAULT 0,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ticket_form_settings`
+--
+
+CREATE TABLE `ticket_form_settings` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `field_group` enum('user','admin','guest') NOT NULL DEFAULT 'user',
+  `subject_type` enum('text','select') NOT NULL DEFAULT 'text',
+  `show_phone` tinyint(1) NOT NULL DEFAULT 1,
+  `show_ext` tinyint(1) NOT NULL DEFAULT 1,
+  `show_student_id` tinyint(1) NOT NULL DEFAULT 1,
+  `show_vodafone` tinyint(1) NOT NULL DEFAULT 1,
+  `show_attachments` tinyint(1) NOT NULL DEFAULT 1,
+  `show_priority` tinyint(1) NOT NULL DEFAULT 1,
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `ticket_form_settings`
+--
+
+INSERT INTO `ticket_form_settings` (`id`, `field_group`, `subject_type`, `show_phone`, `show_ext`, `show_student_id`, `show_vodafone`, `show_attachments`, `show_priority`, `updated_at`) VALUES
+(1, 'user', 'select', 1, 0, 1, 0, 1, 0, '2026-09-13 21:28:26'),
+(2, 'admin', 'select', 1, 0, 1, 0, 1, 0, '2026-09-14 01:25:53'),
+(3, 'guest', 'select', 1, 0, 1, 0, 1, 0, '2026-09-14 01:25:53');
 
 -- --------------------------------------------------------
 
@@ -709,6 +935,8 @@ CREATE TABLE `users` (
   `email` varchar(190) NOT NULL,
   `password` varchar(255) NOT NULL,
   `role` varchar(50) NOT NULL DEFAULT 'user',
+  `guest_origin` tinyint(1) NOT NULL DEFAULT 0,
+  `guest_converted_at` datetime DEFAULT NULL,
   `student_id` varchar(50) DEFAULT NULL,
   `phone` varchar(20) DEFAULT NULL,
   `ext` varchar(10) DEFAULT NULL,
@@ -724,16 +952,15 @@ CREATE TABLE `users` (
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `firstname`, `lastname`, `email`, `password`, `role`, `student_id`, `phone`, `ext`, `vodafone`, `is_active`, `reset_token`, `reset_token_expires`, `created_at`, `updated_at`) VALUES
-(1, 'System', 'Administrator', 'admin@helpdesk.local', '$2y$10$44L6gzX4IOEev.dYyaM4ie/57ZobSueSWRXzzzTu6T9Ph/Qp9qN2y', 'admin', NULL, NULL, NULL, NULL, 1, NULL, NULL, '2026-07-20 03:50:19', '2026-07-20 03:50:19'),
-(2, 'Support', 'Agent', 'agent@helpdesk.local', '$2y$10$44L6gzX4IOEev.dYyaM4ie/57ZobSueSWRXzzzTu6T9Ph/Qp9qN2y', 'agent', NULL, NULL, NULL, NULL, 1, NULL, NULL, '2026-07-20 03:50:19', '2026-07-20 03:50:19'),
-(3, 'John', 'Doe', 'john@example.com', '$2y$10$44L6gzX4IOEev.dYyaM4ie/57ZobSueSWRXzzzTu6T9Ph/Qp9qN2y', 'user', NULL, NULL, NULL, NULL, 1, NULL, NULL, '2026-07-20 03:50:19', '2026-07-20 03:50:19'),
-(4, 'cedric_oppong', '(Guest)', 'ceduits@gmail.com', '$2y$10$Q50rnSxfchQSkd8WEd65t.krO5Pmgq9.nOsXO20hUfeUwBfa8o79G', 'user', NULL, '0232170515', NULL, NULL, 1, NULL, NULL, '2026-07-20 04:26:26', '2026-07-20 04:26:26'),
-(5, 'Ama', 'Mensah (Guest)', 'ama.mensah@gmail.com', '$2y$10$WlgxBh30kXx3RhE.53e4fOw5OLOIU8q/3uCpx2xWreUHlQi1mGGaG', 'user', NULL, NULL, NULL, NULL, 1, NULL, NULL, '2026-07-20 06:03:41', '2026-07-20 06:03:41'),
-(6, 'Test', 'Student (Guest)', 'student.test@gmail.com', '$2y$10$56TGrcwhHyjqP/z8mFXUD.K6xzkAotNQ8P4bFfNNbnp0Oo.JIvy5m', 'user', NULL, NULL, NULL, NULL, 1, NULL, NULL, '2026-07-20 15:06:19', '2026-07-20 15:06:19'),
-(7, 'unknown-sender+1fc8e9a4', '(Guest)', 'unknown-sender+1fc8e9a4@email-intake.local', '$2y$10$zEjLfUDy2eypK6XjFPnv8.YFqmhirnET8eNOwAbhdgWoGfBJsfsQW', 'user', NULL, NULL, NULL, NULL, 1, NULL, NULL, '2026-07-20 15:11:11', '2026-07-20 15:11:11'),
-(8, 'Bob', '(Guest)', 'bob@sandboxbe02481bd57c40a89058e06353cef897.mailgun.org', '$2y$10$CHBe7ZmHYIPXb27gE51LDOswV0vTXwpLQcZtWh0tD/25a6Cm941w2', 'user', NULL, NULL, NULL, NULL, 1, NULL, NULL, '2026-07-20 20:33:33', '2026-07-20 20:33:33'),
-(9, 'Bob', '(Guest)', 'bob@tick.ced.com', '$2y$10$ioeuAcjKdDlcmxNRBAgqJOzyC0SP49loiHeHl060vzxT6YGFGl2a.', 'user', NULL, NULL, NULL, NULL, 1, NULL, NULL, '2026-07-21 11:34:27', '2026-07-21 11:34:27');
+INSERT INTO `users` (`id`, `firstname`, `lastname`, `email`, `password`, `role`, `guest_origin`, `guest_converted_at`, `student_id`, `phone`, `ext`, `vodafone`, `is_active`, `reset_token`, `reset_token_expires`, `created_at`, `updated_at`) VALUES
+(1, 'System', 'Administrator', 'admin@helpdesk.local', '$2y$10$44L6gzX4IOEev.dYyaM4ie/57ZobSueSWRXzzzTu6T9Ph/Qp9qN2y', 'admin', 0, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, '2026-07-20 03:50:19', '2026-09-14 11:40:01'),
+(2, 'Support', 'Agent', 'agent@helpdesk.local', '$2y$10$44L6gzX4IOEev.dYyaM4ie/57ZobSueSWRXzzzTu6T9Ph/Qp9qN2y', 'agent', 0, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, '2026-07-20 03:50:19', '2026-07-20 03:50:19'),
+(11, 'Senator', 'Zak', 'senatorzak@gmail.com', '$2y$10$ZwfiHDJaHQCLlX1tQVbZH.LLzDaaY5m7Ome0NakaoqTvjIbF6ELbC', 'user', 1, '2026-09-11 11:55:59', NULL, '045890989', NULL, NULL, 1, 'abecb6fcd7854a8c5c4954048ad67a04cab52b5c7f7b0e16dcefb65703faac18', '2026-09-14 16:28:37', '2026-09-11 11:52:59', '2026-09-14 10:08:35'),
+(13, 'Zud', 'Ankala', 'ankaramessi2@gmail.com', '$2y$10$7lZWrYIhHgDpVHCx9CalaOgxnBvYF6O6FcRD96ZMWRhJt49zD3Opm', 'user', 0, NULL, NULL, '0234123890', NULL, NULL, 1, NULL, NULL, '2026-09-13 14:36:48', '2026-09-14 09:20:26'),
+(15, 'Yolanda', 'Fiando', 'yolandafiandor@gmail.com', '$2y$10$UH1nyDMYZYedaC6bzRhyguvYWrDDjmP75S/4xiNqH3mysBDIox0O2', 'user', 0, NULL, NULL, '0245878039', NULL, NULL, 1, NULL, NULL, '2026-09-13 14:39:26', '2026-09-14 09:20:26'),
+(16, 'Neymar', 'Junior', 'neymarjunior@gmail.com', '$2y$10$ekyqBTfn7ei/SJtT.cm5Su64QY1AshF28YKdv0LhV0axfB0AydyAW', 'user', 0, NULL, NULL, '0255878962', NULL, NULL, 1, NULL, NULL, '2026-09-13 14:53:38', '2026-09-14 09:20:26'),
+(17, 'Ankara', 'Messi', 'ankaramessi@gmail.com', '$2y$10$Wxhf.TpZ.08LOhg.jHBAIOw5FWRoWASPayTkPhAK0ry7p.vvWCEgi', 'user', 1, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, '2026-09-13 14:59:02', '2026-09-14 10:08:35'),
+(21, 'Noah', 'Loka', 'noahloka@gmail.com', '$2y$10$8/LaM2Gl.vIgPQOu7eLcPum774Vk/9ZybRbC02gGH.rulBNurCD2C', 'user', 1, '2026-09-13 22:43:22', NULL, NULL, NULL, NULL, 1, NULL, NULL, '2026-09-13 15:03:55', '2026-09-14 10:08:35');
 
 -- --------------------------------------------------------
 
@@ -755,8 +982,7 @@ CREATE TABLE `user_roles` (
 
 INSERT INTO `user_roles` (`id`, `user_id`, `role_id`, `assigned_by`, `assigned_at`) VALUES
 (1, 1, 1, NULL, '2026-07-20 03:50:19'),
-(2, 2, 4, NULL, '2026-07-20 03:50:19'),
-(3, 3, 5, NULL, '2026-07-20 03:50:19');
+(2, 2, 4, NULL, '2026-07-20 03:50:19');
 
 --
 -- Indexes for dumped tables
@@ -962,6 +1188,20 @@ ALTER TABLE `tickets`
   ADD KEY `idx_tickets_email_message_id` (`email_message_id`(191));
 
 --
+-- Indexes for table `ticket_form_fields`
+--
+ALTER TABLE `ticket_form_fields`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_tff_group` (`field_group`);
+
+--
+-- Indexes for table `ticket_form_settings`
+--
+ALTER TABLE `ticket_form_settings`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_ticket_form_settings_group` (`field_group`);
+
+--
 -- Indexes for table `ticket_merges`
 --
 ALTER TABLE `ticket_merges`
@@ -998,7 +1238,7 @@ ALTER TABLE `user_roles`
 -- AUTO_INCREMENT for table `activity_logs`
 --
 ALTER TABLE `activity_logs`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=43;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=174;
 
 --
 -- AUTO_INCREMENT for table `anonymization_log`
@@ -1016,7 +1256,7 @@ ALTER TABLE `anonymization_settings`
 -- AUTO_INCREMENT for table `attachments`
 --
 ALTER TABLE `attachments`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `canned_responses`
@@ -1052,7 +1292,7 @@ ALTER TABLE `email_settings`
 -- AUTO_INCREMENT for table `guest_tickets`
 --
 ALTER TABLE `guest_tickets`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=32;
 
 --
 -- AUTO_INCREMENT for table `help_topics`
@@ -1076,19 +1316,19 @@ ALTER TABLE `inbound_email_settings`
 -- AUTO_INCREMENT for table `issue_occurrences`
 --
 ALTER TABLE `issue_occurrences`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
 
 --
 -- AUTO_INCREMENT for table `notifications`
 --
 ALTER TABLE `notifications`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `password_reset_tokens`
 --
 ALTER TABLE `password_reset_tokens`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
 
 --
 -- AUTO_INCREMENT for table `permissions`
@@ -1100,13 +1340,13 @@ ALTER TABLE `permissions`
 -- AUTO_INCREMENT for table `priority_escalation_rules`
 --
 ALTER TABLE `priority_escalation_rules`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `replies`
 --
 ALTER TABLE `replies`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT for table `roles`
@@ -1130,7 +1370,19 @@ ALTER TABLE `slas`
 -- AUTO_INCREMENT for table `tickets`
 --
 ALTER TABLE `tickets`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
+
+--
+-- AUTO_INCREMENT for table `ticket_form_fields`
+--
+ALTER TABLE `ticket_form_fields`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT for table `ticket_form_settings`
+--
+ALTER TABLE `ticket_form_settings`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `ticket_merges`
@@ -1142,7 +1394,7 @@ ALTER TABLE `ticket_merges`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
 
 --
 -- AUTO_INCREMENT for table `user_roles`
