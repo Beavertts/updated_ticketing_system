@@ -24,13 +24,13 @@ class TicketController
     public function create()
     {
         Auth::requireLogin();
-        
+
         // Fetch help topics for the category dropdown
         $departmentModel = new Department();
-        
+
         // Which form group? Admins/managers use the "admin" form; everyone else uses "user".
         $formGroup = (Auth::isAdmin() || Auth::isSuperAdmin() || Auth::isDepartmentManager()) ? 'admin' : 'user';
-        
+
         // Department Managers can only see topics from their departments
         if (Auth::isDepartmentManager() && !Auth::isSuperAdmin()) {
             $userId = Auth::userId();
@@ -58,7 +58,7 @@ class TicketController
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Require HTML helper for sanitization
             require_once '../app/helpers/HtmlHelper.php';
-            
+
             $title = $_POST['title'] ?? '';
             // Support both 'description' and 'message' field names
             $description = HtmlHelper::sanitize($_POST['description'] ?? $_POST['message'] ?? '');
@@ -69,7 +69,7 @@ class TicketController
             // Auto-prioritize for non-admin users (admins can manually set priority)
             $matchedKeywords = [];
             $autoAssigned = false;
-            
+
             if (!Auth::isAdmin() && !Auth::isSuperAdmin()) {
                 $priorityInfo = PriorityHelper::suggestPriority($title, $description, $category, true);
                 $priority = $priorityInfo['priority'];
@@ -128,7 +128,7 @@ class TicketController
             // Validate attachments if provided
             if (isset($_FILES['attachments']) && !empty($_FILES['attachments']['name'][0])) {
                 require_once '../app/models/Attachment.php';
-                
+
                 $fileCount = count($_FILES['attachments']['name']);
                 for ($i = 0; $i < $fileCount; $i++) {
                     if ($_FILES['attachments']['error'][$i] !== UPLOAD_ERR_NO_FILE) {
@@ -139,7 +139,7 @@ class TicketController
                             'error' => $_FILES['attachments']['error'][$i],
                             'size' => $_FILES['attachments']['size'][$i]
                         ];
-                        
+
                         $validation = Attachment::validateFile($file);
                         if (!$validation['valid']) {
                             $errors = array_merge($errors, $validation['errors']);
@@ -157,12 +157,12 @@ class TicketController
                 // If user is a Department Manager, assign to their first managed department
                 // Otherwise, use the help topic's default department
                 $department_id = null;
-                
+
                 if (Auth::isDepartmentManager() && !Auth::isSuperAdmin()) {
                     // Get the Department Manager's first managed department
                     $departmentAgentModel = new DepartmentAgent();
                     $userDepartments = $departmentAgentModel->getUserDepartments($userId);
-                    
+
                     // Find their first managed department
                     foreach ($userDepartments as $dept) {
                         if ($dept['is_manager']) {
@@ -171,7 +171,7 @@ class TicketController
                         }
                     }
                 }
-                
+
                 // If no department assigned yet (regular user or super admin), use help topic's department
                 if (!$department_id) {
                     $departmentInfo = $departmentModel->getDepartmentByHelpTopic($category);
@@ -245,20 +245,20 @@ class TicketController
                     if (isset($_FILES['attachments']) && !empty($_FILES['attachments']['name'][0])) {
                         require_once '../app/models/Attachment.php';
                         $uploadResult = Attachment::uploadMultipleFiles($_FILES['attachments'], $result['id'], $userId);
-                        
+
                         if (!$uploadResult['success']) {
                             $errors = array_merge($errors, $uploadResult['errors']);
                         }
                     }
-                    
+
                     $_SESSION['success'] = 'Ticket created successfully! Your ticket number is: <strong>' . $result['ticket_number'] . '</strong>';
                     $_SESSION['ticket_number'] = $result['ticket_number'];
-                    
+
                     // Send notifications to all agents in the department
                     if ($department_id) {
                         $userModel = new User();
                         $departmentAgents = $userModel->getAgentsByDepartment($department_id);
-                        
+
                         if ($departmentAgents) {
                             $notificationModel = new Notification();
                             foreach ($departmentAgents as $agent) {
@@ -272,7 +272,7 @@ class TicketController
                             }
                         }
                     }
-                    
+
                     // Redirect based on user role
                     if (Auth::isAgent() || Auth::isAdmin() || Auth::isSuperAdmin()) {
                         header('Location: ' . APP_URL . 'admin/tickets');
@@ -295,7 +295,7 @@ class TicketController
     public function view()
     {
         Auth::requireLogin();
-        
+
         // Prevent caching
         header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
         header("Cache-Control: post-check=0, pre-check=0", false);
@@ -322,7 +322,7 @@ class TicketController
         }
 
         $replyModel = new Reply();
-        
+
         // Only staff (agents/admins) should see internal notes (merge notifications, etc.)
         // Regular users (ticket owners) should NOT see internal notes
         $isStaff = Auth::isAgent() || Auth::isAdmin() || Auth::isSuperAdmin() || Auth::isDepartmentManager();
@@ -332,11 +332,11 @@ class TicketController
         require_once '../app/models/Attachment.php';
         $attachmentModel = new Attachment();
         $attachments = $attachmentModel->getByTicketId($ticketId);
-        
+
         // Organize attachments by reply_id
         $ticketAttachments = [];
         $replyAttachments = [];
-        
+
         foreach ($attachments as $attachment) {
             if ($attachment['reply_id']) {
                 if (!isset($replyAttachments[$attachment['reply_id']])) {
@@ -361,7 +361,7 @@ class TicketController
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Require HTML helper for sanitization
             require_once '../app/helpers/HtmlHelper.php';
-            
+
             $ticketId = $_POST['ticket_id'] ?? null;
             $message = HtmlHelper::sanitize($_POST['message'] ?? '');
 
@@ -375,7 +375,7 @@ class TicketController
             $attachmentErrors = [];
             if (isset($_FILES['attachments']) && !empty($_FILES['attachments']['name'][0])) {
                 require_once '../app/models/Attachment.php';
-                
+
                 $fileCount = count($_FILES['attachments']['name']);
                 for ($i = 0; $i < $fileCount; $i++) {
                     if ($_FILES['attachments']['error'][$i] !== UPLOAD_ERR_NO_FILE) {
@@ -386,7 +386,7 @@ class TicketController
                             'error' => $_FILES['attachments']['error'][$i],
                             'size' => $_FILES['attachments']['size'][$i]
                         ];
-                        
+
                         $validation = Attachment::validateFile($file);
                         if (!$validation['valid']) {
                             $attachmentErrors = array_merge($attachmentErrors, $validation['errors']);
@@ -404,7 +404,7 @@ class TicketController
             $replyModel = new Reply();
             $ticketModel = new Ticket();
             $userModel = new User();
-            
+
             $data = [
                 'ticket_id' => $ticketId,
                 'user_id' => $_SESSION['user_id'],
@@ -417,17 +417,17 @@ class TicketController
                 if (isset($_FILES['attachments']) && !empty($_FILES['attachments']['name'][0])) {
                     require_once '../app/models/Attachment.php';
                     $uploadResult = Attachment::uploadMultipleFiles($_FILES['attachments'], $ticketId, $_SESSION['user_id'], $replyId);
-                    
+
                     if (!$uploadResult['success']) {
                         $_SESSION['error'] = implode(', ', $uploadResult['errors']);
                     }
                 }
-                
+
                 $_SESSION['success'] = 'Reply added successfully!';
-                
+
                 // Get ticket details
                 $ticket = $ticketModel->getById($ticketId);
-                
+
                 if ($ticket) {
                     // Send notification to assigned agent if exists
                     if ($ticket['assigned_to']) {
@@ -440,40 +440,40 @@ class TicketController
                             'related_ticket_id' => $ticketId
                         ]);
                     }
-                    
+
                     // Send email notification to guest user if agent/admin replied
                     if (Auth::isAgent() || Auth::isAdmin()) {
                         try {
                             require_once __DIR__ . '/../services/EmailService.php';
                             $emailService = new EmailService();
-                            
+
                             // Get the agent/admin who replied
                             $replier = $userModel->findById($_SESSION['user_id']);
                             $replierName = $replier ? $replier['firstname'] . ' ' . $replier['lastname'] : 'Support Team';
-                            
+
                             // Send email to parent ticket creator
                             $guestName = $ticket['firstname'] . ' ' . $ticket['lastname'];
                             $guestEmail = $ticket['email'];
-                            
+
                             $emailService->sendReplyNotification(
                                 $ticket,
                                 $guestEmail,
                                 $guestName,
                                 $message
                             );
-                            
+
                             // If this is a parent ticket with merged children, send email to all child ticket creators
                             $mergedTickets = $ticketModel->getMergedTickets($ticketId);
                             if (!empty($mergedTickets)) {
                                 foreach ($mergedTickets as $mergedTicket) {
                                     if (!empty($mergedTicket['email'])) {
                                         $childGuestName = $mergedTicket['firstname'] . ' ' . $mergedTicket['lastname'];
-                                        
+
                                         // Create a child-specific ticket array with original title
                                         $childTicketData = $ticket;
                                         $childTicketData['ticket_number'] = $mergedTicket['ticket_number'];
                                         $childTicketData['title'] = $mergedTicket['title']; // Use child's original title
-                                        
+
                                         $emailService->sendReplyNotification(
                                             $childTicketData,
                                             $mergedTicket['email'],
@@ -483,7 +483,7 @@ class TicketController
                                     }
                                 }
                             }
-                            
+
                         } catch (Exception $e) {
                             error_log("Failed to send reply email notification: " . $e->getMessage());
                             // Don't fail the reply if email fails
@@ -517,13 +517,13 @@ class TicketController
             }
 
             $ticketModel = new Ticket();
-            
+
             // Get ticket details before closing
             $ticket = $ticketModel->getById($ticketId);
-            
+
             if ($ticketModel->close($ticketId, $resolution)) {
                 $_SESSION['success'] = 'Ticket closed successfully!';
-                
+
                 // Log the ticket closure
                 $activityLog = new ActivityLog();
                 $activityLog->create([
@@ -534,16 +534,16 @@ class TicketController
                     'old_value' => $ticket['status'],
                     'new_value' => STATUS_CLOSED
                 ]);
-                
+
                 // Send email notification to ticket creator
                 if ($ticket && isset($ticket['email']) && !empty($ticket['email'])) {
                     try {
                         require_once __DIR__ . '/../services/EmailService.php';
                         $emailService = new EmailService();
-                        
+
                         $guestName = $ticket['firstname'] . ' ' . $ticket['lastname'];
                         $guestEmail = $ticket['email'];
-                        
+
                         // Send email to parent ticket creator
                         $emailService->sendTicketClosureNotification(
                             $ticket,
@@ -551,19 +551,19 @@ class TicketController
                             $guestName,
                             $resolution
                         );
-                        
+
                         // If this is a parent ticket with merged children, send email to all child ticket creators
                         $mergedTickets = $ticketModel->getMergedTickets($ticketId);
                         if (!empty($mergedTickets)) {
                             foreach ($mergedTickets as $mergedTicket) {
                                 if (!empty($mergedTicket['email'])) {
                                     $childGuestName = $mergedTicket['firstname'] . ' ' . $mergedTicket['lastname'];
-                                    
+
                                     // Create a child-specific ticket array with original title
                                     $childTicketData = $ticket;
                                     $childTicketData['ticket_number'] = $mergedTicket['ticket_number'];
                                     $childTicketData['title'] = $mergedTicket['title']; // Use child's original title
-                                    
+
                                     $emailService->sendTicketClosureNotification(
                                         $childTicketData,
                                         $mergedTicket['email'],
@@ -593,47 +593,92 @@ class TicketController
     public function downloadAttachment()
     {
         Auth::requireLogin();
-        
+
         $attachmentId = $_GET['id'] ?? null;
-        
+
         if (!$attachmentId) {
             die('Invalid attachment ID');
         }
-        
+
         require_once '../app/models/Attachment.php';
         $attachmentModel = new Attachment();
         $attachment = $attachmentModel->findById($attachmentId);
-        
+
         if (!$attachment) {
             die('Attachment not found');
         }
-        
+
         // Get ticket details to check authorization
         $ticketModel = new Ticket();
         $ticket = $ticketModel->getById($attachment['ticket_id']);
-        
+
         if (!$ticket) {
             die('Ticket not found');
         }
-        
+
         // Check authorization - user must be ticket owner or staff
         if ($ticket['user_id'] != $_SESSION['user_id'] && !Auth::isAgent() && !Auth::isAdmin() && !Auth::isSuperAdmin()) {
             die('Access Denied');
         }
-        
+
         // Check if file exists
         if (!file_exists($attachment['file_path'])) {
             die('File not found on server');
         }
-        
+
         // Set headers for download
         header('Content-Type: ' . $attachment['mime_type']);
         header('Content-Disposition: attachment; filename="' . $attachment['original_filename'] . '"');
         header('Content-Length: ' . $attachment['file_size']);
         header('Cache-Control: no-cache, must-revalidate');
         header('Pragma: no-cache');
-        
+
         // Output file
+        readfile($attachment['file_path']);
+        exit;
+    }
+
+    /**
+     * View attachment inline in browser
+     */
+    public function viewAttachment()
+    {
+        Auth::requireLogin();
+
+        $attachmentId = $_GET['id'] ?? null;
+
+        if (!$attachmentId) {
+            die('Invalid attachment ID');
+        }
+
+        require_once '../app/models/Attachment.php';
+        $attachmentModel = new Attachment();
+        $attachment = $attachmentModel->findById($attachmentId);
+
+        if (!$attachment) {
+            die('Attachment not found');
+        }
+
+        $ticketModel = new Ticket();
+        $ticket = $ticketModel->getById($attachment['ticket_id']);
+
+        if (!$ticket) {
+            die('Ticket not found');
+        }
+
+        if ($ticket['user_id'] != $_SESSION['user_id'] && !Auth::isAgent() && !Auth::isAdmin() && !Auth::isSuperAdmin()) {
+            die('Access Denied');
+        }
+
+        if (!file_exists($attachment['file_path'])) {
+            die('File not found on server');
+        }
+
+        header('Content-Type: ' . $attachment['mime_type']);
+        header('Content-Disposition: inline; filename="' . $attachment['original_filename'] . '"');
+        header('Content-Length: ' . $attachment['file_size']);
+        header('Cache-Control: private, max-age=3600');
+
         readfile($attachment['file_path']);
         exit;
     }
@@ -678,7 +723,7 @@ class TicketController
                 }
             }
         }
-        
+
         // Make absolutely sure these fields exist (not NULL)
         $ticket['firstname'] = $ticket['firstname'] ?? '';
         $ticket['lastname'] = $ticket['lastname'] ?? '';
@@ -688,16 +733,16 @@ class TicketController
         $replies = $replyModel->getTicketReplies($ticketId);
 
         $ticket['replies'] = $replies;
-        
+
         // Get attachments
         require_once '../app/models/Attachment.php';
         $attachmentModel = new Attachment();
         $attachments = $attachmentModel->getByTicketId($ticketId);
-        
+
         // Organize attachments by reply_id
         $ticketAttachments = [];
         $replyAttachments = [];
-        
+
         foreach ($attachments as $attachment) {
             if ($attachment['reply_id']) {
                 if (!isset($replyAttachments[$attachment['reply_id']])) {
@@ -708,7 +753,7 @@ class TicketController
                 $ticketAttachments[] = $attachment;
             }
         }
-        
+
         $ticket['attachments'] = $ticketAttachments;
         // Ensure reply_attachments is always sent as an object/associative array in JSON
         // Cast empty array to object to force JSON object notation {}
@@ -717,11 +762,11 @@ class TicketController
         } else {
             $ticket['reply_attachments'] = $replyAttachments;
         }
-        
+
         // Get linked/merged tickets if any
         $mergedTickets = $ticketModel->getMergedTickets($ticketId);
         $ticket['linked_tickets'] = $mergedTickets;
-        
+
         // Check if this ticket is a child of another ticket
         $mergeInfo = $ticketModel->getMergeInfo($ticketId);
         $ticket['merge_info'] = $mergeInfo;
@@ -765,12 +810,12 @@ class TicketController
             $daysRemaining = $ticketModel->getDaysUntilExpire($ticketId);
             if ($daysRemaining > 0) {
                 echo json_encode([
-                    'success' => false, 
+                    'success' => false,
                     'message' => 'Ticket cannot be reopened - it is not closed or the 15-day window has expired'
                 ]);
             } else {
                 echo json_encode([
-                    'success' => false, 
+                    'success' => false,
                     'message' => 'Reopen window has expired (15 days since closure). Please create a new ticket instead.'
                 ]);
             }
@@ -796,7 +841,7 @@ class TicketController
             }
 
             echo json_encode([
-                'success' => true, 
+                'success' => true,
                 'message' => 'Ticket reopened successfully!',
                 'ticket_id' => $ticketId
             ]);

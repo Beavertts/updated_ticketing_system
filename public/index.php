@@ -246,6 +246,11 @@ switch ($action) {
         $controller->downloadAttachment();
         break;
 
+    case 'view-attachment':
+        $controller = new TicketController();
+        $controller->viewAttachment();
+        break;
+
     case 'close-ticket':
         $controller = new TicketController();
         $controller->close();

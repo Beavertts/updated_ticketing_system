@@ -2058,14 +2058,15 @@
                         const fileIcon = getFileIcon(attachment.file_type);
                         const fileSize = formatFileSize(attachment.file_size);
                         
-                        html += '<a href="<?php echo APP_URL; ?>download-attachment?id=' + attachment.id + '" ';
-                        html += 'target="_blank" ';
-                        html += 'title="' + escapeHtml(attachment.original_filename) + '" ';
-                        html += 'style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; background: white; border: 1px solid #dee2e6; border-radius: 5px; margin: 5px 5px 5px 0; text-decoration: none; color: #495057; transition: all 0.2s;">';
+                        html += '<div style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; background: white; border: 1px solid #dee2e6; border-radius: 5px; margin: 5px 5px 5px 0; color: #495057;">';
                         html += '<i class="fas ' + fileIcon + '" style="font-size: 16px;"></i>';
-                        html += '<span style="font-size: 13px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' + escapeHtml(attachment.original_filename) + '</span>';
+                        html += '<span style="font-size: 13px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' + escapeHtml(attachment.original_filename) + '</span>';
                         html += '<span style="font-size: 11px; color: #999; margin-left: 5px;">(' + fileSize + ')</span>';
-                        html += '</a>';
+                        html += '<span style="display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding-left: 8px; border-left: 1px solid #dee2e6;">';
+                        html += '<a href="javascript:void(0);" onclick="viewAttachment(' + attachment.id + ', \'' + escapeHtml(attachment.original_filename).replace(/'/g, "\\'") + '\', \'' + attachment.file_type + '\')" title="View ' + escapeHtml(attachment.original_filename) + '" style="font-size: 11px; padding: 3px 7px; background: #e7f1ff; color: #0d6efd; border-radius: 3px; text-decoration: none; font-weight: 600; cursor: pointer;"><i class="fas fa-eye" style="font-size: 11px;"></i> View</a>';
+                        html += '<a href="<?php echo APP_URL; ?>download-attachment?id=' + attachment.id + '" title="Download ' + escapeHtml(attachment.original_filename) + '" style="font-size: 11px; padding: 3px 7px; background: #f8f9fa; color: #495057; border-radius: 3px; text-decoration: none; font-weight: 600;"><i class="fas fa-download" style="font-size: 11px;"></i> Download</a>';
+                        html += '</span>';
+                        html += '</div>';
                     });
                     
                     html += '</div>';
@@ -2121,14 +2122,15 @@
                             const fileIcon = getFileIcon(attachment.file_type);
                             const fileSize = formatFileSize(attachment.file_size);
                             
-                            html += '<a href="<?php echo APP_URL; ?>download-attachment?id=' + attachment.id + '" ';
-                            html += 'target="_blank" ';
-                            html += 'title="' + escapeHtml(attachment.original_filename) + '" ';
-                            html += 'style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; background: white; border: 1px solid #dee2e6; border-radius: 5px; margin: 5px 5px 5px 0; text-decoration: none; color: #495057; transition: all 0.2s;">';
+                            html += '<div style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; background: white; border: 1px solid #dee2e6; border-radius: 5px; margin: 5px 5px 5px 0; color: #495057;">';
                             html += '<i class="fas ' + fileIcon + '" style="font-size: 16px;"></i>';
-                            html += '<span style="font-size: 13px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' + escapeHtml(attachment.original_filename) + '</span>';
+                            html += '<span style="font-size: 13px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' + escapeHtml(attachment.original_filename) + '</span>';
                             html += '<span style="font-size: 11px; color: #999; margin-left: 5px;">(' + fileSize + ')</span>';
-                            html += '</a>';
+                            html += '<span style="display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding-left: 8px; border-left: 1px solid #dee2e6;">';
+                            html += '<a href="javascript:void(0);" onclick="viewAttachment(' + attachment.id + ', \'' + escapeHtml(attachment.original_filename).replace(/'/g, "\\'") + '\', \'' + attachment.file_type + '\')" title="View ' + escapeHtml(attachment.original_filename) + '" style="font-size: 11px; padding: 3px 7px; background: #e7f1ff; color: #0d6efd; border-radius: 3px; text-decoration: none; font-weight: 600; cursor: pointer;"><i class="fas fa-eye" style="font-size: 11px;"></i> View</a>';
+                            html += '<a href="<?php echo APP_URL; ?>download-attachment?id=' + attachment.id + '" title="Download ' + escapeHtml(attachment.original_filename) + '" style="font-size: 11px; padding: 3px 7px; background: #f8f9fa; color: #495057; border-radius: 3px; text-decoration: none; font-weight: 600;"><i class="fas fa-download" style="font-size: 11px;"></i> Download</a>';
+                            html += '</span>';
+                            html += '</div>';
                         });
                         
                         html += '</div>';
@@ -2664,6 +2666,47 @@
             }
             
             return 'fa-file';
+        }
+
+        function viewAttachment(attachmentId, fileName, fileType) {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.id = 'attachmentViewerModal';
+
+            const ext = (fileType || '').toLowerCase();
+            const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].includes(ext);
+            const isPdf = ext === 'pdf';
+
+            let bodyContent = '';
+            if (isImage) {
+                bodyContent = '<img src="<?php echo APP_URL; ?>view-attachment?id=' + attachmentId + '" style="max-width: 100%; max-height: 70vh; display: block; margin: 0 auto; border-radius: 6px; box-shadow: 0 2px 12px rgba(0,0,0,0.15);">';
+            } else if (isPdf) {
+                bodyContent = '<iframe src="<?php echo APP_URL; ?>view-attachment?id=' + attachmentId + '" style="width: 100%; height: 70vh; border: 1px solid #dee2e6; border-radius: 6px;"></iframe>';
+            } else {
+                bodyContent = '<div style="text-align: center; padding: 50px 20px; color: #666;">'
+                    + '<i class="fas fa-file" style="font-size: 48px; color: #ccc; margin-bottom: 15px; display: block;"></i>'
+                    + '<p style="font-size: 15px; margin-bottom: 20px;">Preview is not available for this file type.</p>'
+                    + '<a href="<?php echo APP_URL; ?>download-attachment?id=' + attachmentId + '" '
+                    + 'style="display: inline-block; padding: 10px 24px; background: #0d6efd; color: white; border-radius: 6px; text-decoration: none; font-weight: 600;">'
+                    + '<i class="fas fa-download"></i> Download File</a></div>';
+            }
+
+            modal.innerHTML = '<div class="modal-content" style="max-width: 900px; max-height: 90vh; padding: 0; overflow: hidden; pointer-events: auto;">'
+                + '<div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; background: #f8f9fa; border-bottom: 1px solid #e9ecef;">'
+                + '<span style="font-size: 14px; font-weight: 600; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 80%;"><i class="fas ' + getFileIcon(ext) + '" style="margin-right: 8px;"></i>' + escapeHtml(fileName) + '</span>'
+                + '<div style="display: flex; gap: 6px; align-items: center;">'
+                + (isImage || isPdf ? '<a href="<?php echo APP_URL; ?>view-attachment?id=' + attachmentId + '" target="_blank" title="Open in new tab" style="font-size: 12px; padding: 5px 10px; background: white; border: 1px solid #dee2e6; color: #495057; border-radius: 4px; text-decoration: none; cursor: pointer;"><i class="fas fa-external-link-alt"></i>Open in new tab</a>' : '')
+                + '<a href="<?php echo APP_URL; ?>download-attachment?id=' + attachmentId + '" title="Download" style="font-size: 12px; padding: 5px 10px; background: white; border: 1px solid #dee2e6; color: #495057; border-radius: 4px; text-decoration: none; cursor: pointer;"><i class="fas fa-download"></i>Download</a>'
+                + '<button onclick="document.getElementById(\'attachmentViewerModal\').remove();" style="background: #dc3545; border: none; color: white; width: 28px; height: 28px; border-radius: 4px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center;">&times;</button>'
+                + '</div></div>'
+                + '<div style="padding: 16px; overflow-y: auto; max-height: calc(90vh - 56px); background: ' + (isImage ? '#f0f0f0' : '#fff') + ';">'
+                + bodyContent + '</div></div>';
+
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) modal.remove();
+            });
+            modal.style.pointerEvents = 'auto';
+            document.body.appendChild(modal);
         }
 
         // Checkbox functionality for bulk delete
